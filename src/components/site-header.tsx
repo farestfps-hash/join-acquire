@@ -1,4 +1,4 @@
-import { translate } from "@/lib/i18n";
+import { SUPPORTED_LANGUAGES } from "@/lib/i18n";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Menu, GraduationCap, LogOut, Moon, Sun, User as UserIcon } from "lucide-react";
 import { useState } from "react";
@@ -64,7 +64,7 @@ const NAV = [
 
         <div className="ml-auto flex shrink-0 items-center gap-0 sm:gap-2">
           <div className="flex rounded-full border border-border p-0.5 text-xs font-semibold" translate="no">
-            {(["en", "ru"] as const).map((l) => (
+            {SUPPORTED_LANGUAGES.map((l) => (
               <Button
                 key={l}
                 variant="ghost"

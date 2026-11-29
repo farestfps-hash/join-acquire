@@ -29,6 +29,13 @@
       "when": 1795432664174,
       "tag": "0003_leaderboard_closed_show_name_school_major",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795979602101,
+      "tag": "0004_add_multilingual_ai_evaluations",
+      "breakpoints": true
     }
   ]
 }

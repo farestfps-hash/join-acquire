@@ -1,3 +1,8 @@
+# Multilingual AI evaluation
+- [x] Generate and save EN/RU/KZ evaluation text in one authenticated AI request.
+- [x] Switch saved evaluation text and labels immediately when the interface language changes.
+- [x] Test localized output selection, legacy fallback, and the signed-in evaluation flow without publishing.
+
 # Complete EN / RU localization and branding
 - [x] Replace AI translation with a static dictionary and language provider.
 - [ ] Complete interface translation and rename the platform Join&Acquire, preserving Studymax AI.

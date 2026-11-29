@@ -25,6 +25,7 @@ export type Database = {
           missing_items: Json
           strengths: Json
           summary: string | null
+          translations: Json
           user_id: string
         }
         Insert: {
@@ -37,6 +38,7 @@ export type Database = {
           missing_items?: Json
           strengths?: Json
           summary?: string | null
+          translations?: Json
           user_id: string
         }
         Update: {
@@ -49,6 +51,7 @@ export type Database = {
           missing_items?: Json
           strengths?: Json
           summary?: string | null
+          translations?: Json
           user_id?: string
         }
         Relationships: []

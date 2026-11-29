@@ -1,7 +1,7 @@
 import { translate } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Sparkles, TrendingUp, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { evaluateProfile } from "@/lib/ai.functions";
+import { localizeEvaluation, type StoredEvaluation } from "@/lib/evaluation-language";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -69,12 +70,16 @@ function benchmarkCloud() {
 const CLOUD = benchmarkCloud();
 
 function Evaluator() {
-  const { t, lang } = useLanguage();
+  const { t, lang, countryLabel } = useLanguage();
   const { user, loading } = useAuth();
   const run = useServerFn(evaluateProfile);
-  const [evaluation, setEvaluation] = useState<any>(null);
+  const [evaluation, setEvaluation] = useState<StoredEvaluation | null>(null);
   const [busy, setBusy] = useState(false);
   const [gpa, setGpa] = useState<number | null>(null);
+  const localized = useMemo(
+    () => (evaluation ? localizeEvaluation(evaluation, lang) : null),
+    [evaluation, lang],
+  );
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -99,7 +104,7 @@ function Evaluator() {
   async function evaluate() {
     setBusy(true);
     try {
-      const result = await run();
+      const result = await run({ data: { lang } });
       setEvaluation(result);
       toast.success(t("text.053"));
     } catch (err) {
@@ -128,14 +133,14 @@ function Evaluator() {
     );
   }
 
-  const countries: CountryResult[] = (evaluation?.countries as CountryResult[]) ?? [];
+  const countries: CountryResult[] = localized?.countries ?? [];
   const score = evaluation?.holistic_score ?? 0;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-extrabold">AI Admissions Evaluator</h1>
+          <h1 className="text-4xl font-extrabold">{t("page.evaluatorTitle")}</h1>
           <p className="mt-2 text-muted-foreground">
             
             {t("text.057")}
@@ -166,23 +171,30 @@ function Evaluator() {
         </div>
       )}
 
-      {evaluation && (
+      {evaluation && localized && !localized.hasSavedTranslation && (
+        <p className="mt-5 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+          {t("evaluator.legacyLanguage")}
+        </p>
+      )}
+
+      {evaluation && localized && (
         <div className="mt-10 grid gap-6">
           <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
             <div className="surface-card p-7 text-center">
-              <p className="text-sm font-medium text-muted-foreground">Holistic Profile Score</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("evaluator.holisticScore")}</p>
               <p className="mt-3 font-display text-6xl font-extrabold text-primary">{score}%</p>
               <Progress value={score} className="mt-5" />
-              <p className="mt-4 text-sm text-muted-foreground">{evaluation.summary}</p>
+              <p className="mt-4 text-sm text-muted-foreground">{localized.summary}</p>
             </div>
 
             <div className="surface-card p-7">
               <h2 className="text-lg font-bold">{t("text.062")}</h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("text.230")}</p>
               <div className="mt-5 grid gap-4">
                 {countries.map((c) => (
                   <div key={c.country}>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold">{c.country}</span>
+                      <span className="font-semibold">{countryLabel(c.country)}</span>
                       <span className="flex items-center gap-2">
                         <Badge
                           className="rounded-full"
@@ -194,7 +206,7 @@ function Evaluator() {
                                 : "outline"
                           }
                         >
-                          {c.classification}
+                          {t(c.classification === "Safety" ? "university.safety" : c.classification === "Match" ? "university.match" : "university.reach")}
                         </Badge>
                         <span className="font-bold text-primary">{c.probability}%</span>
                       </span>
@@ -211,19 +223,19 @@ function Evaluator() {
             <FeedbackCard
               icon={CheckCircle2}
               title={t("text.063")}
-              items={evaluation.strengths ?? []}
+              items={localized.strengths}
               tone="text-lime"
             />
             <FeedbackCard
               icon={AlertTriangle}
               title={t("text.064")}
-              items={evaluation.gaps ?? []}
+              items={localized.gaps}
               tone="text-destructive"
             />
             <FeedbackCard
               icon={TrendingUp}
               title={t("text.065")}
-              items={evaluation.missing_items ?? []}
+              items={localized.missing_items}
               tone="text-primary"
             />
           </div>

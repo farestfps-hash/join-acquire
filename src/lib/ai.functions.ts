@@ -2,6 +2,7 @@ import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { minimizeAIContext } from "./ai-context";
+import { evaluationLanguageInstruction } from "./evaluation-language";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-3.8-flash";
@@ -68,67 +69,86 @@ function bundleText(bundle: Awaited<ReturnType<typeof loadBundle>>) {
   return JSON.stringify(bundle, null, 2);
 }
 
-const EVAL_SYSTEM = `Ты — элитный консультант по международным поступлениям (Studymax AI, на базе Gemini).
-В оценке учитывай стандартизированные тесты из профиля: SAT (200-1600), ACT (1-36), ЕНТ/UNT (0-140), NUET, а также годовой бюджет (annual_budget, budget_currency) и флаг needs_full_aid (если true — оценивай только реалистичные варианты с полной финансовой помощью или грантом). Высокие баллы SAT/ACT повышают шансы для USA и Hong Kong, ЕНТ — для Казахстана.
-Оцениваешь профиль школьника по странам: USA (холистическая оценка: строгость AP, глубина лидерства, соответствие активностей мейджору, уникальный нарратив), Hong Kong (количественная строгость: GPA, соответствие AP профилю, минимум 3-4 AP с баллами 4-5, английский), Kazakhstan (олимпиады, GPA, шансы на грант и топ-вузы РК), Europe (эквивалентность AP, пороги GPA, соответствие пререквизитам бакалавриата).
-Отвечай СТРОГО валидным JSON без markdown, на русском языке.
-Схема:
+const EVAL_SYSTEM = `You are Studymax AI, an expert international admissions consultant powered by Gemini.
+Consider SAT (200-1600), ACT (1-36), UNT (0-140), NUET, annual_budget, budget_currency, and needs_full_aid. When needs_full_aid is true, prioritize realistic full-financial-aid or grant options. Evaluate USA holistically, Hong Kong quantitatively, Kazakhstan with attention to olympiads and grants, and Europe with attention to academic prerequisites.
+Scores and admission estimates are approximate guidance only, never guaranteed outcomes or statistically verified probabilities. Never use deterministic claims such as "guaranteed", "virtually guaranteed", "definite", "certain", or their equivalents in any language. Country comments must describe opportunities conditionally and must not promise admission, scholarships, grants, or outcomes.
+Return STRICT valid JSON without markdown. Generate complete natural text in English, Russian, and Kazakh in one response. Keep country codes, numeric values, and Safety/Match/Reach classifications identical across languages; translate only human-readable text.
+Schema:
 {
- "holistic_score": число 0-100,
- "summary": "2-4 предложения",
- "countries": [{"country":"USA","probability": число 0-100,"classification":"Safety|Match|Reach","comment":"..." }],
- "strengths": ["..."],
- "gaps": ["..."],
- "missing_items": ["..."],
- "benchmark": {"comment":"Качественный ориентир, не статистически подтверждённый процентиль"}
-}`;
+ "holistic_score": number 0-100,
+ "countries": [{"country":"USA|Hong Kong|Kazakhstan|Europe","probability":number 0-100,"classification":"Safety|Match|Reach"}],
+ "translations": {
+   "en": {"summary":"2-4 sentences","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"Qualitative guidance, not a verified percentile"},
+   "ru": {"summary":"...","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"..."},
+   "kz": {"summary":"...","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"..."}
+ }
+}
+Include a country_comments entry in every language for every country returned.`;
+
+const evaluationTextSchema = z.object({
+  summary: z.string(),
+  country_comments: z.record(z.string()),
+  strengths: z.array(z.string()),
+  gaps: z.array(z.string()),
+  missing_items: z.array(z.string()),
+  benchmark_comment: z.string().optional(),
+});
 
 export const evaluateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input: unknown) =>
+    z.object({ lang: z.enum(["en", "ru", "kz"]) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
     const { supabase, userId } = context as { supabase: Supa; userId: string };
     const bundle = await loadBundle(supabase, userId);
 
     const raw = await callGemini([
-      { role: "system", content: EVAL_SYSTEM },
+      { role: "system", content: `${EVAL_SYSTEM}\n${evaluationLanguageInstruction(data.lang)}` },
       {
         role: "user",
-        content: `Профиль абитуриента:\n${bundleText(bundle)}\n\nОцени профиль по каждой из выбранных целевых стран (если страны не указаны — оцени все четыре).`,
+        content: `Applicant profile:\n${bundleText(bundle)}\n\nEvaluate every selected target country, or all four when none are selected.`,
       },
     ]);
 
     const parsed = z.object({
       holistic_score: z.number().min(0).max(100),
-      summary: z.string(),
       countries: z.array(z.object({
-        country: z.string(), probability: z.number().min(0).max(100),
-        classification: z.enum(["Safety", "Match", "Reach"]), comment: z.string(),
+        country: z.enum(["USA", "Hong Kong", "Kazakhstan", "Europe"]),
+        probability: z.number().min(0).max(100),
+        classification: z.enum(["Safety", "Match", "Reach"]),
       })),
-      strengths: z.array(z.string()),
-      gaps: z.array(z.string()),
-      missing_items: z.array(z.string()),
-      benchmark: z.object({ comment: z.string().optional() }).default({}),
+      translations: z.object({
+        en: evaluationTextSchema,
+        ru: evaluationTextSchema,
+        kz: evaluationTextSchema,
+      }),
     }).parse(parseJson<unknown>(raw));
 
+    const selected = parsed.translations[data.lang];
     const row = {
       user_id: userId,
       holistic_score: Math.round(Number(parsed.holistic_score) || 0),
-      summary: parsed.summary ?? "",
-      countries: parsed.countries ?? [],
-      strengths: parsed.strengths ?? [],
-      gaps: parsed.gaps ?? [],
-      missing_items: parsed.missing_items ?? [],
-      benchmark: parsed.benchmark ?? {},
+      summary: selected.summary,
+      countries: parsed.countries.map((country) => ({
+        ...country,
+        comment: selected.country_comments[country.country] ?? "",
+      })),
+      strengths: selected.strengths,
+      gaps: selected.gaps,
+      missing_items: selected.missing_items,
+      benchmark: { comment: selected.benchmark_comment ?? "" },
+      translations: parsed.translations,
     };
 
     // Authentication was verified above. Ownership is derived exclusively from context.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("ai_evaluations")
+    const { data: saved, error } = await supabaseAdmin.from("ai_evaluations")
       .insert(row)
       .select()
       .single();
     if (error) throw new Error(error.message);
-    return data;
+    return saved;
   });
 
 export const generateRoadmap = createServerFn({ method: "POST" })
