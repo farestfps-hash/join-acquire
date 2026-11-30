@@ -48,7 +48,7 @@ function medal(i: number) {
 }
 
 function LeaderboardPage() {
-  const { t, lang } = useLanguage();
+  const { t, lang, countryLabel } = useLanguage();
 const TABS = [
   { key: null, label: t("common.all") },
   { key: "USA", label: t("country.usa") },
@@ -254,7 +254,7 @@ const TABS = [
                 <div className="flex flex-wrap gap-2">
                   {(active.target_countries as string[]).map((c) => (
                     <Badge key={c} variant="secondary" className="rounded-full">
-                      {c}
+                      {countryLabel(c)}
                     </Badge>
                   ))}
                 </div>

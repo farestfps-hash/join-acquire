@@ -82,7 +82,7 @@ function AuthGate() {
 }
 
 function Portfolio() {
-  const { t, lang } = useLanguage();
+  const { t, lang, countryLabel } = useLanguage();
   const { user, loading } = useAuth();
   const [profile, setProfile] = useState<Row>({ target_countries: [] });
   const [aps, setAps] = useState<Row[]>([]);
@@ -162,7 +162,7 @@ function Portfolio() {
       .select()
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     if (table === "ap_exams") setAps((r) => [...r, data as Row]);
@@ -177,7 +177,7 @@ function Portfolio() {
       .update(values as never)
       .eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     if (table === "olympiads_honors") {
@@ -191,7 +191,7 @@ function Portfolio() {
       .delete()
       .eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     if (table === "ap_exams") setAps((r) => r.filter((x) => x.id !== id));
@@ -263,12 +263,12 @@ function Portfolio() {
               </Field>
               <Field label={t("text.125")}>
                 <Input
-                  placeholder="Computer Science, Robotics, Finance..."
+                  placeholder={t("profile.majorPlaceholder")}
                   value={profile.target_major ?? ""}
                   onChange={(e) => setProfile({ ...profile, target_major: e.target.value })}
                 />
               </Field>
-              <Field label="GPA Unweighted">
+              <Field label={t("profile.gpaUnweighted")}>
                 <Input
                   type="number"
                   step="0.01"
@@ -276,7 +276,7 @@ function Portfolio() {
                   onChange={(e) => setProfile({ ...profile, gpa_unweighted: e.target.value })}
                 />
               </Field>
-              <Field label="GPA Weighted">
+              <Field label={t("profile.gpaWeighted")}>
                 <Input
                   type="number"
                   step="0.01"
@@ -434,7 +434,7 @@ function Portfolio() {
                           : "border-border bg-card text-muted-foreground hover:bg-secondary")
                       }
                     >
-                      {c}
+                      {countryLabel(c)}
                     </button>
                   );
                 })}

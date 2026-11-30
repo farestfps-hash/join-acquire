@@ -80,7 +80,7 @@ function Contacts() {
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="cemail">Email</Label>
+          <Label htmlFor="cemail">{t("common.email")}</Label>
           <Input
             id="cemail"
             type="email"

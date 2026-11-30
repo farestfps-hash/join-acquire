@@ -1,3 +1,9 @@
+# Complete three-language site
+- [ ] Fix roadmap generation and instant EN/RU/KZ display, including saved plans.
+- [ ] Audit and complete static interface and catalogue translations across all pages.
+- [ ] Localize university recommendations and assistant replies.
+- [ ] Verify signed-in generation, persistence, language switches, and tests without publishing.
+
 # Multilingual AI evaluation
 - [x] Generate and save EN/RU/KZ evaluation text in one authenticated AI request.
 - [x] Switch saved evaluation text and labels immediately when the interface language changes.

@@ -1,4 +1,4 @@
-import { translate } from "@/lib/i18n";
+import { translate, localizedError } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -108,7 +108,7 @@ function Evaluator() {
       setEvaluation(result);
       toast.success(t("text.053"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("text.054"));
+      toast.error(localizedError(err, lang, "text.054"));
     } finally {
       setBusy(false);
     }
@@ -262,7 +262,7 @@ function Evaluator() {
                   <YAxis
                     type="number"
                     dataKey="score"
-                    name="Profile score"
+                    name={t("evaluator.holisticScore")}
                     domain={[0, 100]}
                     tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                     axisLine={{ stroke: "var(--border)" }}

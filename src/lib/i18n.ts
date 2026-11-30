@@ -4,6 +4,26 @@ export type Lang = "en" | "ru" | "kz";
 export const SUPPORTED_LANGUAGES: readonly Lang[] = ["en", "ru", "kz"] as const;
 
 export const en = {
+  "roadmap.academics": "Academics",
+  "roadmap.tests": "Tests",
+  "roadmap.activities": "Activities",
+  "roadmap.documents": "Documents",
+  "roadmap.legacyLanguage": "This earlier plan is saved in one language. Generate a new roadmap to enable instant EN/RU/KZ switching.",
+  "calendar.previousMonth": "Previous month",
+  "calendar.nextMonth": "Next month",
+  "profile.majorPlaceholder": "Computer Science, Robotics, Finance…",
+  "profile.gpaUnweighted": "Unweighted GPA",
+  "profile.gpaWeighted": "Weighted GPA",
+  "common.email": "Email",
+  "common.retry": "Try again",
+  "error.title": "This page didn’t load",
+  "error.description": "Please try again or return to the home page.",
+  "ai.rateLimit": "Too many requests. Please try again in a minute.",
+  "ai.credits": "The workspace has no AI credits available.",
+  "auth.invalidCredentials": "Incorrect email or password.",
+  "auth.confirmEmail": "Please confirm your email before signing in.",
+  "auth.failed": "Could not sign in or create an account. Please try again.",
+
   "honors.title": "Title",
   "honors.titlePh": "e.g. International Mathematical Olympiad",
   "honors.inst": "Awarding Institution",
@@ -169,7 +189,7 @@ export const en = {
   "text.136": "Currency",
   "text.137": "Full Financial Aid / Need Grant",
   "text.138": "Public Portfolio in Leaderboard",
-  "text.139": "Name, school, city and overall score are always visible. Turn this off to hide other results and lock your profile.",
+  "text.139": "Name, school, intended major and overall score remain visible. Turn this off to hide other results and lock your profile.",
   "profile.targetCountries": "Target Countries",
   "text.141": "About Me / Personal Story",
   "text.142": "Saving...",
@@ -311,6 +331,26 @@ export const en = {
 } as const;
 export type TranslationKey = keyof typeof en;
 export const ru: Record<TranslationKey, string> = {
+  "roadmap.academics": "Учёба",
+  "roadmap.tests": "Тесты",
+  "roadmap.activities": "Активности",
+  "roadmap.documents": "Документы",
+  "roadmap.legacyLanguage": "Этот старый план сохранён на одном языке. Создайте новую дорожную карту для мгновенного переключения EN/RU/KZ.",
+  "calendar.previousMonth": "Предыдущий месяц",
+  "calendar.nextMonth": "Следующий месяц",
+  "profile.majorPlaceholder": "Информатика, робототехника, финансы…",
+  "profile.gpaUnweighted": "GPA без весовых коэффициентов",
+  "profile.gpaWeighted": "GPA с весовыми коэффициентами",
+  "common.email": "Электронная почта",
+  "common.retry": "Повторить",
+  "error.title": "Не удалось загрузить страницу",
+  "error.description": "Попробуйте ещё раз или вернитесь на главную.",
+  "ai.rateLimit": "Слишком много запросов. Попробуйте через минуту.",
+  "ai.credits": "Закончились ИИ-кредиты рабочего пространства.",
+  "auth.invalidCredentials": "Неверная почта или пароль.",
+  "auth.confirmEmail": "Подтвердите почту перед входом.",
+  "auth.failed": "Не удалось войти или создать аккаунт. Попробуйте ещё раз.",
+
   "honors.title": "Название",
   "honors.titlePh": "напр. Международная математическая олимпиада",
   "honors.inst": "Организатор / вручившая организация",
@@ -618,6 +658,26 @@ export const ru: Record<TranslationKey, string> = {
 };
 
 export const kz: Record<TranslationKey, string> = {
+  "roadmap.academics": "Оқу",
+  "roadmap.tests": "Тесттер",
+  "roadmap.activities": "Белсенділіктер",
+  "roadmap.documents": "Құжаттар",
+  "roadmap.legacyLanguage": "Бұл ескі жоспар бір тілде сақталған. EN/RU/KZ тілдеріне лезде ауысу үшін жаңа жол картасын жасаңыз.",
+  "calendar.previousMonth": "Алдыңғы ай",
+  "calendar.nextMonth": "Келесі ай",
+  "profile.majorPlaceholder": "Информатика, робототехника, қаржы…",
+  "profile.gpaUnweighted": "Салмақ коэффициенттері жоқ GPA",
+  "profile.gpaWeighted": "Салмақ коэффициенттері бар GPA",
+  "common.email": "Электрондық пошта",
+  "common.retry": "Қайталау",
+  "error.title": "Бет жүктелмеді",
+  "error.description": "Қайталап көріңіз немесе басты бетке оралыңыз.",
+  "ai.rateLimit": "Сұрау тым көп. Бір минуттан кейін қайталап көріңіз.",
+  "ai.credits": "Жұмыс кеңістігінің ЖИ-кредиттері таусылды.",
+  "auth.invalidCredentials": "Пошта немесе құпиясөз қате.",
+  "auth.confirmEmail": "Кіру алдында поштаңызды растаңыз.",
+  "auth.failed": "Кіру немесе аккаунт ашу мүмкін болмады. Қайталап көріңіз.",
+
   "honors.title": "Атауы",
   "honors.titlePh": "мыс. Халықаралық математика олимпиадасы",
   "honors.inst": "Ұйымдастырушы / марапаттаушы ұйым",
@@ -953,4 +1013,20 @@ export function resolveLangPath(pathname: string): { to: string; lang: Lang } | 
   if (!maybeLang) return null;
   const base = parts.length === 1 ? "/" : `/${parts.slice(0, -1).join("/")}`;
   return KNOWN_PATHS.has(base) ? { to: base, lang: maybeLang } : null;
+}
+
+export const LANGUAGE_LOCALES: Record<Lang, string> = { en: "en-US", ru: "ru-RU", kz: "kk-KZ" };
+
+const EVENT_TYPE_KEYS: Record<string, TranslationKey> = { deadline: "text.204", interview: "text.205", task: "text.206", exam: "text.207" };
+export function eventTypeLabel(value: string, lang: Lang): string {
+  const key = EVENT_TYPE_KEYS[value];
+  return key ? translate(lang, key) : value;
+}
+export function localizedError(error: unknown, lang: Lang, fallback: TranslationKey): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/429|rate.?limit|too many|Слишком много/i.test(message)) return translate(lang, "ai.rateLimit");
+  if (/402|PaymentRequired|AI.credit|AI-кредит/i.test(message)) return translate(lang, "ai.credits");
+  if (/Invalid login credentials/i.test(message)) return translate(lang, "auth.invalidCredentials");
+  if (/Email not confirmed/i.test(message)) return translate(lang, "auth.confirmEmail");
+  return translate(lang, fallback);
 }

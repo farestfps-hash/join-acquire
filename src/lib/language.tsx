@@ -16,7 +16,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try { setLangState(readLanguage(localStorage.getItem(LANGUAGE_STORAGE_KEY))); } catch {}
   }, []);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { document.documentElement.lang = lang === "kz" ? "kk" : lang; }, [lang]);
   const setLang = (value: Lang) => {
     setLangState(value);
     try { localStorage.setItem(LANGUAGE_STORAGE_KEY, value); } catch {}

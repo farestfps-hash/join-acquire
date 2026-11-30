@@ -1,4 +1,4 @@
-import { translate } from "@/lib/i18n";
+import { translate, localizedError } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -47,7 +47,7 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(localizedError(new Error(error.message), lang, "auth.failed"));
       return;
     }
     toast.success(t("text.025"));
@@ -67,7 +67,7 @@ function AuthPage() {
     });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(localizedError(new Error(error.message), lang, "auth.failed"));
       return;
     }
     toast.success(t("text.026"));
@@ -109,7 +109,7 @@ function AuthPage() {
           <TabsContent value="signin">
             <form onSubmit={signIn} className="mt-5 grid gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("common.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -142,7 +142,7 @@ function AuthPage() {
                 <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="email2">Email</Label>
+                <Label htmlFor="email2">{t("common.email")}</Label>
                 <Input
                   id="email2"
                   type="email"

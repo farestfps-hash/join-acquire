@@ -18,3 +18,7 @@
 - Keep source-verified campus assets and license credits in university-media and render them through UniversityVisual; monograms are placeholders, not official university crests.
 - Format leaderboard subtitles through leaderboardSubtitle without fetching hidden profile fields; database privacy restrictions remain authoritative.
 - Show university QS ranks only from the official QS table in src/lib/qs-rankings.ts with the edition and check date; universities QS does not rank keep qs = null, why: never present invented rankings as facts.
+
+- Store EN/RU/KZ AI roadmap text inside each step and localized matching/chat text alongside canonical values; language switches select saved text locally, so they never repeat inference or change admissions data.
+- All new interface text must use the typed three-language dictionary; catalogue localization must cover every display field while preserving canonical names, countries and numeric inputs.
+- Invoke the AI gateway SDK only inside server-only execution; its native transport keeps credentials out of the browser bundle.

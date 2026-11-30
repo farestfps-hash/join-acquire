@@ -1,4 +1,5 @@
-import { translate } from "@/lib/i18n";
+import { translate, LANGUAGE_LOCALES, eventTypeLabel, localizedError } from "@/lib/i18n";
+import { localizeStep, roadmapCategoryLabel, type RoadmapStep } from "@/lib/guidance-language";
 import { useLanguage } from "@/lib/language";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -59,7 +60,7 @@ const MONTHS = [
 const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t("text.186"), t("text.187"), t("text.188")];
   const { user, loading } = useAuth();
   const run = useServerFn(generateRoadmap);
-  const [steps, setSteps] = useState<any[]>([]);
+  const [steps, setSteps] = useState<RoadmapStep[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(new Date());
@@ -99,12 +100,12 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
   async function generate() {
     setBusy(true);
     try {
-      const result: any = await run();
+      const result: any = await run({ data: { lang } });
       const newSteps: any[] = result?.steps ?? [];
       setSteps(newSteps);
       toast.success(t("text.189"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("text.190"));
+      toast.error(localizedError(err, lang, "text.190"));
     } finally {
       setBusy(false);
     }
@@ -124,7 +125,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
       .select()
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     setEvents((prev) => [...prev, data]);
@@ -140,7 +141,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
       .select()
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     setEvents((prev) => [...prev, data]);
@@ -151,7 +152,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
   async function toggleEvent(id: string, completed: boolean) {
     const { error } = await supabase.from("calendar_events").update({ completed }).eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     setEvents((prev) => prev.map((x) => (x.id === id ? { ...x, completed } : x)));
@@ -160,7 +161,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
   async function removeEvent(id: string) {
     const { error } = await supabase.from("calendar_events").delete().eq("id", id);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     setEvents((prev) => prev.filter((x) => x.id !== id));
@@ -209,13 +210,13 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
           <h1 className="text-4xl font-extrabold">{t("text.194")}</h1>
           <p className="mt-2 flex items-center gap-2 text-muted-foreground">
             <Clock className="size-4" />
-            {now.toLocaleDateString(lang === "ru" ? "ru-RU" : "en-US", {
+            {now.toLocaleDateString(LANGUAGE_LOCALES[lang], {
               weekday: "long",
               year: "numeric",
               month: "long",
               day: "numeric",
             })}
-            , {now.toLocaleTimeString(lang === "ru" ? "ru-RU" : "en-US")}
+            , {now.toLocaleTimeString(LANGUAGE_LOCALES[lang])}
           </p>
         </div>
         <Button className="rounded-full" onClick={generate} disabled={busy}>
@@ -240,8 +241,11 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
               {t("text.198")}
             </p>
           )}
+          {steps.some((step) => !step.translations) && <p className="mt-3 text-sm text-muted-foreground">{t("roadmap.legacyLanguage")}</p>}
           <ol className="mt-5 grid gap-4">
-            {steps.map((s, i) => (
+            {steps.map((step, i) => {
+              const s = localizeStep(step, lang);
+              return (
               <li key={i} className="rounded-2xl border border-border p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
@@ -250,7 +254,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                   <span className="font-semibold">{s.title}</span>
                   {s.category && (
                     <Badge variant="secondary" className="rounded-full">
-                      {s.category}
+                      {roadmapCategoryLabel(s.category, lang)}
                     </Badge>
                   )}
                   {s.due_date && (
@@ -264,12 +268,13 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                   size="sm"
                   variant="ghost"
                   className="mt-2 rounded-full text-primary"
-                  onClick={() => addStepToCalendar(s)}
+                  onClick={() => addStepToCalendar(localizeStep(step, lang))}
                 >
                   <Plus className="mr-1 size-4" />  {t("university.addToCalendar")}
                 </Button>
               </li>
-            ))}
+            );
+            })}
           </ol>
         </section>
 
@@ -285,6 +290,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                   size="sm"
                   variant="outline"
                   className="rounded-full"
+                  aria-label={t("calendar.previousMonth")}
                   onClick={() => setCursor(new Date(year, month - 1, 1))}
                 >
                   ←
@@ -293,6 +299,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                   size="sm"
                   variant="outline"
                   className="rounded-full"
+                  aria-label={t("calendar.nextMonth")}
                   onClick={() => setCursor(new Date(year, month + 1, 1))}
                 >
                   →
@@ -333,8 +340,9 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
           <form onSubmit={addEvent} className="surface-card grid gap-3 p-7">
             <h2 className="text-lg font-bold">{t("text.200")}</h2>
             <div className="grid gap-2">
-              <Label>{t("text.201")}</Label>
+              <Label htmlFor="event-title">{t("text.201")}</Label>
               <Input
+                id="event-title"
                 required
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -342,8 +350,9 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-2">
-                <Label>{t("text.202")}</Label>
+                <Label htmlFor="event-date">{t("text.202")}</Label>
                 <Input
+                  id="event-date"
                   type="date"
                   required
                   value={form.event_date}
@@ -351,8 +360,9 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                 />
               </div>
               <div className="grid gap-2">
-                <Label>{t("text.203")}</Label>
+                <Label htmlFor="event-type">{t("text.203")}</Label>
                 <select
+                  id="event-type"
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                   value={form.event_type}
                   onChange={(e) => setForm({ ...form, event_type: e.target.value })}
@@ -365,8 +375,9 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
               </div>
             </div>
             <div className="grid gap-2">
-              <Label>{t("text.208")}</Label>
+              <Label htmlFor="event-description">{t("text.208")}</Label>
               <Textarea
+                id="event-description"
                 rows={2}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -403,7 +414,7 @@ const WEEKDAYS = [t("text.182"), t("text.183"), t("text.184"), t("text.185"), t(
                       {ev.title}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {ev.event_date} · {ev.event_type}
+                      {ev.event_date} · {eventTypeLabel(ev.event_type, lang)}
                     </p>
                   </div>
                   <Button

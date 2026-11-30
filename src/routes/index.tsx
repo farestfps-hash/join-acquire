@@ -33,19 +33,19 @@ function Home() {
 const FEATURES = [
   {
     icon: Brain,
-    title: "AI Admissions Evaluator",
+    title: t("page.evaluatorTitle"),
     text: t("text.071"),
     to: "/evaluator" as const,
   },
   {
     icon: ClipboardList,
-    title: "Comprehensive Portfolio Builder",
+    title: t("home.featurePortfolio"),
     text: t("text.072"),
     to: "/portfolio" as const,
   },
   {
     icon: CalendarClock,
-    title: "AI Roadmap & Calendar",
+    title: t("home.featureRoadmap"),
     text: t("text.073"),
     to: "/roadmap" as const,
   },

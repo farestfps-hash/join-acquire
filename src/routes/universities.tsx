@@ -1,4 +1,4 @@
-import { translate } from "@/lib/i18n";
+import { translate, localizedError } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -8,6 +8,7 @@ import { Loader2, Sparkles, CalendarPlus, Trophy, Wallet, GraduationCap } from "
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { localizeMatches, type UniversityMatches } from "@/lib/guidance-language";
 import { matchUniversities } from "@/lib/ai.functions";
 import { UNIVERSITIES, COUNTRY_LIST, type Country, type University } from "@/lib/universities";
 import { localizeUniversity } from "@/lib/universities.en";
@@ -60,7 +61,9 @@ function UniversitiesPage() {
   const [bonus, setBonus] = useState(0);
   const [active, setActive] = useState<University | null>(null);
   const [busy, setBusy] = useState(false);
-  const [ai, setAi] = useState<{ matches: any[]; advice: string } | null>(null);
+  const [aiResult, setAi] = useState<UniversityMatches | null>(null);
+  const ai = aiResult ? localizeMatches(aiResult, lang) : null;
+  const activeUniversity = active ? localizeUniversity(UNIVERSITIES.find((uni) => uni.id === active.id) ?? active, lang) : null;
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -96,11 +99,11 @@ function UniversitiesPage() {
     setBusy(true);
     try {
       const catalog = UNIVERSITIES.map((u) => `${u.name} (${u.country})`);
-      const res: any = await run({ data: { catalog } });
-      setAi({ matches: res?.matches ?? [], advice: res?.advice ?? "" });
+      const res = await run({ data: { catalog, lang } });
+      setAi(res);
       toast.success(t("text.215"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("text.216"));
+      toast.error(localizedError(err, lang, "text.216"));
     } finally {
       setBusy(false);
     }
@@ -120,7 +123,7 @@ function UniversitiesPage() {
       color: "red",
     } as any);
     if (error) {
-      toast.error(error.message);
+      toast.error(t("text.256"));
       return;
     }
     toast.success(t("text.219"));
@@ -128,7 +131,7 @@ function UniversitiesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="text-4xl font-extrabold">University Match &amp; Database</h1>
+      <h1 className="text-4xl font-extrabold">{t("page.universitiesTitle")}</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
         
         {t("text.220")}
@@ -168,10 +171,10 @@ function UniversitiesPage() {
                     variant="outline"
                     className={"rounded-full " + (CLS_STYLE[m.classification as never] ?? "")}
                   >
-                    {m.classification} · {m.probability}%
+                    {t(m.classification === "Safety" ? "university.safety" : m.classification === "Match" ? "university.match" : "university.reach")} · {m.probability}%
                   </Badge>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">{m.country}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{countryLabel(m.country)}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{m.reason}</p>
                 {m.budget_fit && (
                   <p className="mt-2 flex gap-2 text-xs text-muted-foreground">
@@ -246,11 +249,11 @@ function UniversitiesPage() {
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
         <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
-          {active && (
+          {activeUniversity && (
             <UniDetails
-              uni={active}
-              odds={estimateOdds(active, profile, bonus, apCount)}
-              onAddDeadline={(d) => addDeadline(active, d)}
+              uni={activeUniversity}
+              odds={estimateOdds(activeUniversity, profile, bonus, apCount)}
+              onAddDeadline={(d) => addDeadline(activeUniversity, d)}
             />
           )}
         </DialogContent>

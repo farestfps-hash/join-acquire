@@ -1,4 +1,4 @@
-import { translate } from "@/lib/i18n";
+import { translate, localizedError } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 import { useState, useRef, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
-type Msg = { role: "user" | "assistant"; content: string };
+import type { ChatTranslations } from "@/lib/guidance-language";
+type Msg = { role: "user" | "assistant"; content: string; translations?: ChatTranslations };
 
 export function StudymaxChat() {
   const { t, lang } = useLanguage();
@@ -40,14 +41,14 @@ export function StudymaxChat() {
     setInput("");
     setBusy(true);
     try {
-      const res = await send({ data: { messages: next.filter((m) => m.content) } });
-      setMessages([...next, { role: "assistant", content: res.reply }]);
+      const res = await send({ data: { lang, messages: next.filter((m) => m.content).map((m) => ({ role: m.role, content: m.translations?.[lang] ?? m.content })) } });
+      setMessages([...next, { role: "assistant", content: res.reply, translations: res.translations }]);
     } catch (err) {
       setMessages([
         ...next,
         {
           role: "assistant",
-          content: err instanceof Error ? t("text.255", { message: err.message }) : t("text.256"),
+          content: localizedError(err, lang, "text.256"),
         },
       ]);
     } finally {
@@ -88,7 +89,7 @@ export function StudymaxChat() {
                       : "max-w-[90%] whitespace-pre-wrap text-sm leading-relaxed text-foreground"
                   }
                 >
-                  {i === 0 && m.role === "assistant" ? t("text.254") : m.content}
+                  {i === 0 && m.role === "assistant" ? t("text.254") : m.translations?.[lang] ?? m.content}
                 </div>
               </div>
             ))}
@@ -113,6 +114,7 @@ export function StudymaxChat() {
               size="icon"
               className="shrink-0 rounded-full"
               disabled={!user || busy}
+              aria-label={t("text.049")}
             >
               <Send className="size-4" />
             </Button>
