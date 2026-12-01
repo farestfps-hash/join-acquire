@@ -40,20 +40,20 @@ const NAV = [
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-3 sm:gap-4 sm:px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <GraduationCap className="size-5" />
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2.5 sm:gap-3 sm:px-4">
+        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:size-9">
+            <GraduationCap className="size-4 sm:size-5" />
           </span>
-          <span className="font-display text-base font-bold sm:text-lg">Join&amp;Acquire</span>
+          <span className="font-display text-sm font-bold sm:text-lg">Join&amp;Acquire</span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav className="ml-2 hidden items-center gap-0.5 xl:flex 2xl:gap-1">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground 2xl:px-3 2xl:text-sm"
               activeProps={{ className: "bg-secondary text-foreground" }}
               activeOptions={{ exact: item.to === "/" }}
             >
@@ -62,7 +62,7 @@ const NAV = [
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-0 sm:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1.5">
           <div className="flex rounded-full border border-border p-0.5 text-xs font-semibold" translate="no">
             {SUPPORTED_LANGUAGES.map((l) => (
               <Button
@@ -72,7 +72,7 @@ const NAV = [
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
                 className={cn(
-                  "h-6 rounded-full px-2.5 py-1 text-xs transition-colors",
+                  "h-6 rounded-full px-1.5 py-1 text-[11px] transition-colors sm:px-2.5 sm:text-xs",
                   lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -83,11 +83,12 @@ const NAV = [
           <Button
             variant="ghost"
             size="icon"
+            className="size-8 sm:size-9"
             onClick={toggleTheme}
             aria-label={theme === "dark" ? t("text.243") : t("text.244")}
             title={theme === "dark" ? t("text.245") : t("text.246")}
           >
-            {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
+            {theme === "dark" ? <Sun className="size-4 sm:size-5" /> : <Moon className="size-4 sm:size-5" />}
           </Button>
           {user ? (
             <DropdownMenu>
@@ -119,26 +120,26 @@ const NAV = [
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild className="rounded-full">
+            <Button asChild className="h-8 whitespace-nowrap rounded-full px-2.5 text-xs sm:h-9 sm:px-3.5 sm:text-sm">
               <Link to="/auth">
-                <span className="sm:hidden">{t("text.032")}</span>
-                <span className="hidden sm:inline">{t("text.056")}</span>
+                <span className="sm:hidden xl:inline 2xl:hidden">{t("text.032")}</span>
+                <span className="hidden sm:inline xl:hidden 2xl:inline">{t("text.056")}</span>
               </Link>
             </Button>
           )}
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="size-8 sm:size-9 xl:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label={t("text.249")}
           >
-            <Menu className="size-5" />
+            <Menu className="size-4 sm:size-5" />
           </Button>
         </div>
       </div>
 
-      <div className={cn("border-t border-border lg:hidden", open ? "block" : "hidden")}>
+      <div className={cn("border-t border-border xl:hidden", open ? "block" : "hidden")}>
         <nav className="mx-auto grid max-w-7xl gap-1 px-4 py-3">
           {NAV.map((item) => (
             <Link

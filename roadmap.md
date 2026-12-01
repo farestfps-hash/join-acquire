@@ -1,6 +1,6 @@
 # Complete three-language site
 - [ ] Fix roadmap generation and instant EN/RU/KZ display, including saved plans.
-- [ ] Audit and complete static interface and catalogue translations across all pages.
+- [x] Audit and complete static interface and catalogue translations across all pages (all 172 universities in EN/RU/KZ + `/universities/kz` and `?lang=kz` routing).
 - [ ] Localize university recommendations and assistant replies.
 - [ ] Verify signed-in generation, persistence, language switches, and tests without publishing.
 
@@ -12,7 +12,7 @@
 # Complete EN / RU localization and branding
 - [x] Replace AI translation with a static dictionary and language provider.
 - [ ] Complete interface translation and rename the platform Join&Acquire, preserving Studymax AI.
-- [ ] Translate all university catalogue details without changing admissions data.
+- [x] Translate all university catalogue details without changing admissions data.
 - [ ] Verify language persistence, university details, and build signals.
 
 # EdUHK-style honors

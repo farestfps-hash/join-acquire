@@ -1003,16 +1003,22 @@ export function readLanguage(value: string | null): Lang {
   return parseLanguage(value) ?? DEFAULT_LANGUAGE;
 }
 
-const KNOWN_PATHS = new Set(["/", "/evaluator", "/portfolio", "/roadmap", "/universities", "/leaderboard", "/about", "/contacts", "/auth"]);
+const KNOWN_PATH_LIST = ["/", "/evaluator", "/portfolio", "/roadmap", "/universities", "/leaderboard", "/about", "/contacts", "/auth"] as const;
+export type KnownLangPath = (typeof KNOWN_PATH_LIST)[number];
+const KNOWN_PATHS = new Set<string>(KNOWN_PATH_LIST);
 
-export function resolveLangPath(pathname: string): { to: string; lang: Lang } | null {
+export function readUrlLanguage(search: string): Lang | null {
+  return parseLanguage(new URLSearchParams(search).get("lang"));
+}
+
+export function resolveLangPath(pathname: string): { to: KnownLangPath; lang: Lang } | null {
   const clean = pathname.replace(/\/+$/, "") || "/";
   const parts = clean.split("/").filter(Boolean);
   if (parts.length === 0) return null;
   const maybeLang = parseLanguage(parts[parts.length - 1]);
   if (!maybeLang) return null;
   const base = parts.length === 1 ? "/" : `/${parts.slice(0, -1).join("/")}`;
-  return KNOWN_PATHS.has(base) ? { to: base, lang: maybeLang } : null;
+  return KNOWN_PATHS.has(base) ? { to: base as KnownLangPath, lang: maybeLang } : null;
 }
 
 export const LANGUAGE_LOCALES: Record<Lang, string> = { en: "en-US", ru: "ru-RU", kz: "kk-KZ" };
