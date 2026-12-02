@@ -23,3 +23,5 @@
 - Store EN/RU/KZ AI roadmap text inside each step and localized matching/chat text alongside canonical values; language switches select saved text locally, so they never repeat inference or change admissions data.
 - All new interface text must use the typed three-language dictionary; catalogue localization must cover every display field while preserving canonical names, countries and numeric inputs.
 - Invoke the AI gateway SDK only inside server-only execution; its native transport keeps credentials out of the browser bundle.
+- Keep the CV editor and PDF rendering browser-only with a single validated local draft and shared PDF fonts/styles; this prevents server persistence and keeps preview/download identical. The CV feature is English-only for this request, an explicit exception to interface localization.
+- Keep optional CV AI unavailable until AI app context is confirmed off; the gateway may otherwise retain bullet payloads, violating this feature's privacy requirements.

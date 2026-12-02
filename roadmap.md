@@ -1,3 +1,10 @@
+# CV builder
+- [ ] Add English-only authenticated CV editor, profile prefill, on-device drafts and 24-hour expiry.
+- [ ] Add impact checks, metric templates, award formatting, reorder controls and fictional example.
+- [ ] Add shared embedded-font PDF preview/download, clearing dialog and reserved report route.
+- [ ] Verify real downloads, privacy, mobile layout and rule tests without publishing.
+- [ ] Enable one-bullet AI suggestions only after AI app context is confirmed off (waiting on privacy confirmation).
+
 # Complete three-language site
 - [ ] Fix roadmap generation and instant EN/RU/KZ display, including saved plans.
 - [x] Audit and complete static interface and catalogue translations across all pages (all 172 universities in EN/RU/KZ + `/universities/kz` and `?lang=kz` routing).

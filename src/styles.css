@@ -55,6 +55,8 @@
 }
 
 :root {
+  --pdf-ink: #000000;
+  --pdf-paper: #ffffff;
   --radius: 1rem;
   --background: oklch(0.99 0.005 250);
   --foreground: oklch(0.21 0.035 264);
