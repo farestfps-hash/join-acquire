@@ -6,8 +6,9 @@ export function downloadBlob(blob: Blob, filename: string) {
 export async function deliverFile(blob: Blob, filename: string) {
   const file = new File([blob], filename, { type: blob.type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: filename }); return; }
-    catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; }
+    try { await navigator.share({ files: [file], title: filename }); return true; }
+    catch (e) { if (e instanceof DOMException && e.name === "AbortError") return false; }
   }
   downloadBlob(blob, filename);
+  return true;
 }

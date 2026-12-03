@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ACTIVITY_BULLET_LIMIT, ACTIVITY_LIMIT, AWARD_LIMIT, BULLET_EXAMPLES, CV_DRAFT_KEY, METRICS, awardText, checkImpact, cvFilename, emptyAward, emptyCV, emptyEntry, estimateLines, exampleCV, hasPlaceholders, rankText, reorder, restoreDraft, type CV, type CVEntry, type EntrySection } from "@/lib/cv";
 import { deliverFile } from "@/lib/download";
 import { cn } from "@/lib/utils";
+import { PDFPreview } from "@/components/pdf-preview";
 
 function Field({ label, value, onChange, placeholder, type = "text" }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string }) {
   return <Label className="grid min-w-0 gap-2 text-sm"><span>{label}</span><Input type={type} value={value} placeholder={placeholder ?? ""} onChange={e => onChange(e.target.value)} maxLength={3000} /></Label>;
@@ -48,7 +49,6 @@ export default function CVBuilder({ userId }: { userId: string }) {
   const [tab, setTab] = useState("edit");
   const [message, setMessage] = useState("");
   const [blob, setBlob] = useState<Blob | null>(null);
-  const [preview, setPreview] = useState("");
   const [rendering, setRendering] = useState(true);
   const [clearDialog, setClearDialog] = useState(false);
   const [clearMode, setClearMode] = useState<"download" | "manual">("download");
@@ -89,15 +89,15 @@ export default function CVBuilder({ userId }: { userId: string }) {
 
   useEffect(() => {
     if (!ready) return;
-    let current = true; let url = "";
+    let current = true;
     setRendering(true); setBlob(null);
     const timer = setTimeout(() => {
       void import("@/components/cv-pdf").then(m => m.generateCV(cv)).then(file => {
         if (!current) return;
-        url = URL.createObjectURL(file); setBlob(file); setPreview(url); setRendering(false);
+        setBlob(file); setRendering(false);
       }).catch(() => { if (current) { setRendering(false); setMessage("PDF preview could not be generated. Please edit a field to try again."); } });
     }, 600);
-    return () => { current = false; clearTimeout(timer); if (url) URL.revokeObjectURL(url); };
+    return () => { current = false; clearTimeout(timer); };
   }, [cv, ready]);
 
   function change(next: CV) { saveEnabled.current = !demo; setCV(next); }
@@ -117,7 +117,7 @@ export default function CVBuilder({ userId }: { userId: string }) {
   const canDownload = Boolean(blob && !rendering && cv.full_name.trim() && !placeholders);
   async function download() {
     if (!blob || !canDownload) return;
-    try { await deliverFile(blob, cvFilename(cv.full_name)); setClearMode("download"); setClearDialog(true); }
+    try { if (await deliverFile(blob, cvFilename(cv.full_name))) { setClearMode("download"); setClearDialog(true); } }
     catch { setMessage("The download could not start. Please try again."); }
   }
   function section(title: string, children: ReactNode, action?: ReactNode) { return <section className="border-t border-border py-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold">{title}</h2>{action}</div>{children}</section>; }
@@ -164,7 +164,7 @@ export default function CVBuilder({ userId }: { userId: string }) {
         })}</div>, <Button variant="outline" size="sm" disabled={cv.awards.length >= AWARD_LIMIT} onClick={() => change({ ...cv, awards: [...cv.awards, emptyAward()] })}><Plus className="mr-1 size-4" /> Add award ({cv.awards.length}/10)</Button>)}
         {section("Skills", <div className="grid gap-4"><Field label="Technical skills (comma-separated)" value={cv.technical} onChange={v => field("technical", v)} /><Field label="Soft skills (comma-separated)" value={cv.soft} onChange={v => field("soft", v)} /></div>)}
       </div>
-      <aside className={cn("min-w-0 lg:block", tab !== "preview" && "hidden")}><div className="lg:sticky lg:top-20"><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">PDF Preview</h2><span className="text-xs text-muted-foreground">A4 · Tinos · 10 pt</span></div><div className="relative aspect-[210/297] w-full overflow-hidden border border-border bg-muted">{preview && <iframe src={`${preview}#toolbar=0&navpanes=0`} title="CV PDF preview" className="h-full w-full border-0" />}{rendering && <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/90 text-sm"><Loader2 className="size-5 animate-spin" /> Preparing PDF…</div>}</div><Button className="mt-3 w-full" disabled={!canDownload} onClick={() => void download()}><Download className="mr-2 size-4" /> Download PDF</Button></div></aside>
+      <aside className={cn("min-w-0 lg:block", tab !== "preview" && "hidden")}><div className="lg:sticky lg:top-20"><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">PDF Preview</h2><span className="text-xs text-muted-foreground">A4 · Tinos · 10 pt</span></div><div className="relative aspect-[210/297] w-full overflow-hidden border border-border bg-muted">{blob && <PDFPreview blob={blob} />}{rendering && <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/90 text-sm"><Loader2 className="size-5 animate-spin" /> Preparing PDF…</div>}</div><Button className="mt-3 w-full" disabled={!canDownload} onClick={() => void download()}><Download className="mr-2 size-4" /> Download PDF</Button></div></aside>
     </div>
     <AlertDialog open={clearDialog} onOpenChange={setClearDialog}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{clearMode === "download" ? "Clear your CV from this device now?" : "Clear all CV data from this device?"}</AlertDialogTitle><AlertDialogDescription>{clearMode === "download" ? "Your PDF is ready. Clearing removes the device draft and resets the form; it does not delete your downloaded file." : "This removes your saved CV draft and resets the form. Your existing portfolio is not changed."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep editing</AlertDialogCancel><AlertDialogAction onClick={clear}>Clear and finish</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;

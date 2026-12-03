@@ -1,8 +1,9 @@
 # CV builder
-- [ ] Add English-only authenticated CV editor, profile prefill, on-device drafts and 24-hour expiry.
-- [ ] Add impact checks, metric templates, award formatting, reorder controls and fictional example.
-- [ ] Add shared embedded-font PDF preview/download, clearing dialog and reserved report route.
-- [ ] Verify real downloads, privacy, mobile layout and rule tests without publishing.
+- [x] Verify Chromium, Firefox and WebKit CV downloads, Safari preview, long-document pagination and cancelled mobile sharing; report export remains unimplemented by its original scope. Physical iOS share-sheet saving is not verified in the sandbox.
+- [x] Add English-only authenticated CV editor, profile prefill, on-device drafts and 24-hour expiry.
+- [x] Add impact checks, metric templates, award formatting, reorder controls and fictional example.
+- [x] Add shared embedded-font PDF preview/download, clearing dialog and reserved report route.
+- [x] Verify real downloads, privacy, mobile layout and rule tests without publishing.
 - [ ] Enable one-bullet AI suggestions only after AI app context is confirmed off (waiting on privacy confirmation).
 
 # Complete three-language site

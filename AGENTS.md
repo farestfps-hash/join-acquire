@@ -25,3 +25,4 @@
 - Invoke the AI gateway SDK only inside server-only execution; its native transport keeps credentials out of the browser bundle.
 - Keep the CV editor and PDF rendering browser-only with a single validated local draft and shared PDF fonts/styles; this prevents server persistence and keeps preview/download identical. The CV feature is English-only for this request, an explicit exception to interface localization.
 - Keep optional CV AI unavailable until AI app context is confirmed off; the gateway may otherwise retain bullet payloads, violating this feature's privacy requirements.
+- Render PDF previews from the generated download Blob through dynamically loaded PDF.js with its package-matched worker; native PDF frames are blank or incomplete in Safari.
