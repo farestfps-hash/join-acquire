@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { minimizeAIContext } from "./ai-context";
 import { UNIVERSITIES } from "./universities";
-import { DEMO_LEADERBOARD } from "./demo-leaderboard";
 import { estimateOdds } from "./match";
 
 test("AI context excludes direct identifiers and session secrets while retaining academics", () => {
@@ -19,12 +18,6 @@ test("AI context excludes direct identifiers and session secrets while retaining
   assert.equal(context.ap_exams[0]?.["score"], 5);
   assert.equal(context.olympiads_honors[0]?.["placement"], "Finalist");
   assert.equal(context.extracurriculars[0]?.["role"], "Lead");
-});
-
-test("all 70 example profiles are retained, temporarily open and distinguishable from registrations", () => {
-  assert.equal(DEMO_LEADERBOARD.length, 70);
-  assert.equal(new Set(DEMO_LEADERBOARD.map((r) => r.user_id)).size, 70);
-  assert.ok(DEMO_LEADERBOARD.every((r) => r.user_id.startsWith("demo-") && r.is_public === false));
 });
 
 test("172 universities retain identity without fabricated QS placeholders", () => {

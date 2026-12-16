@@ -28,7 +28,6 @@ const NAV = [
   { to: "/cv", label: "CV" },
   { to: "/roadmap", label: t("nav.roadmap") },
   { to: "/universities", label: t("nav.universities") },
-  { to: "/leaderboard", label: t("nav.leaderboard") },
   { to: "/about", label: t("text.014") },
   { to: "/contacts", label: t("nav.contacts") },
 ] as const;

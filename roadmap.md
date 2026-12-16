@@ -1,3 +1,9 @@
+# Disable leaderboard
+- [x] Remove navigation and public-portfolio leaderboard controls; redirect old links to portfolio.
+- [x] Replace leaderboard RPC with an empty compatibility response without touching real records.
+- [x] Delete synthetic leaderboard profiles and obsolete display helpers/tests.
+- [x] Verify desktop/mobile navigation, permanent redirects, authenticated empty RPC results for all regions, unchanged fingerprints for all saved tables/accounts, and build checks.
+
 # CV builder
 - [x] Verify Chromium, Firefox and WebKit CV downloads, Safari preview, long-document pagination and cancelled mobile sharing; report export remains unimplemented by its original scope. Physical iOS share-sheet saving is not verified in the sandbox.
 - [x] Add English-only authenticated CV editor, profile prefill, on-device drafts and 24-hour expiry.

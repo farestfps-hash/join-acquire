@@ -16,42 +16,43 @@ export type Database = {
     Tables: {
       ai_evaluations: {
         Row: {
-          benchmark: Json
-          countries: Json
+          benchmark: NonNullable<Json>
+          countries: NonNullable<Json>
           created_at: string
-          gaps: Json
+          gaps: NonNullable<Json>
           holistic_score: number | null
           id: string
-          missing_items: Json
-          strengths: Json
+          missing_items: NonNullable<Json>
+          strengths: NonNullable<Json>
           summary: string | null
-          translations: Json
+          translations: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          benchmark?: Json
-          countries?: Json
+          benchmark?: NonNullable<Json>
+          countries?: NonNullable<Json>
           created_at?: string
-          gaps?: Json
+          gaps?: NonNullable<Json>
           holistic_score?: number | null
           id?: string
-          missing_items?: Json
-          strengths?: Json
+          missing_items?: NonNullable<Json>
+          strengths?: NonNullable<Json>
           summary?: string | null
-          translations?: Json
+          translations?: NonNullable<Json>
           user_id: string
         }
         Update: {
-          benchmark?: Json
-          countries?: Json
+          benchmark?: NonNullable<Json>
+          countries?: NonNullable<Json>
           created_at?: string
-          gaps?: Json
+          gaps?: NonNullable<Json>
           holistic_score?: number | null
           id?: string
-          missing_items?: Json
-          strengths?: Json
+          missing_items?: NonNullable<Json>
+          strengths?: NonNullable<Json>
           summary?: string | null
-          translations?: Json
+          translations?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -66,6 +67,7 @@ export type Database = {
           user_id: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -98,6 +100,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           completed?: boolean
@@ -131,6 +134,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -162,6 +166,7 @@ export type Database = {
           user_id: string
           years_active: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -203,6 +208,7 @@ export type Database = {
           user_id: string
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           award_date?: string | null
           awarding_institution?: string | null
@@ -259,6 +265,7 @@ export type Database = {
           unt_score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           act_score?: number | null
           annual_budget?: number | null
@@ -315,19 +322,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          steps: Json
+          steps: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []

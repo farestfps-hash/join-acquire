@@ -402,21 +402,6 @@ function Portfolio() {
               </label>
             </div>
 
-            <div className="rounded-2xl border border-border bg-secondary/40 p-4">
-              <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-                <Checkbox
-                  checked={profile.portfolio_public ?? true}
-                  onCheckedChange={(v) => setProfile({ ...profile, portfolio_public: v === true })}
-                />
-                
-                {t("text.138")}
-              </label>
-              <p className="mt-1.5 pl-7 text-xs text-muted-foreground">
-                
-                {t("text.139")}
-              </p>
-            </div>
-
             <div>
               <Label className="text-sm">{t("profile.targetCountries")}</Label>
               <div className="mt-2 flex flex-wrap gap-2">

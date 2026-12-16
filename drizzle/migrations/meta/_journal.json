@@ -36,6 +36,13 @@
       "when": 1795979602101,
       "tag": "0004_add_multilingual_ai_evaluations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797425955479,
+      "tag": "0005_disable_leaderboard",
+      "breakpoints": true
     }
   ]
 }
