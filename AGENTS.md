@@ -17,7 +17,7 @@
 - Catalogue reliability flags distinguish imported unverified values from confirmed sources; never invent missing rankings, official deadlines or campus images.
 - Keep the portfolio award editor in HonorsSection and normalize award months through lib/honors; this preserves legacy year-only and MM/YYYY records alongside month inputs.
 - Keep source-verified campus assets and license credits in university-media and render them through UniversityVisual; monograms are placeholders, not official university crests.
-- Keep /leaderboard as a permanent redirect to /portfolio and get_leaderboard as a no-data compatibility function; this disables old clients without changing real user records.
+- Keep /leaderboard as a localized temporary-unavailable page without redirects or data fetching, and get_leaderboard as a no-data compatibility function; this preserves disabled rankings and real user records.
 - Show university QS ranks only from the official QS table in src/lib/qs-rankings.ts with the edition and check date; universities QS does not rank keep qs = null, why: never present invented rankings as facts.
 
 - Store EN/RU/KZ AI roadmap text inside each step and localized matching/chat text alongside canonical values; language switches select saved text locally, so they never repeat inference or change admissions data.

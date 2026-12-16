@@ -4,6 +4,10 @@ export type Lang = "en" | "ru" | "kz";
 export const SUPPORTED_LANGUAGES: readonly Lang[] = ["en", "ru", "kz"] as const;
 
 export const en = {
+  "leaderboard.unavailableTitle": "Temporarily unavailable",
+  "leaderboard.unavailableDescription": "The leaderboard is currently disabled. Rankings and user profiles are not displayed here. You can still use your portfolio and explore universities.",
+  "leaderboard.goPortfolio": "Go to portfolio",
+  "leaderboard.goUniversities": "Explore universities",
   "roadmap.academics": "Academics",
   "roadmap.tests": "Tests",
   "roadmap.activities": "Activities",
@@ -331,6 +335,10 @@ export const en = {
 } as const;
 export type TranslationKey = keyof typeof en;
 export const ru: Record<TranslationKey, string> = {
+  "leaderboard.unavailableTitle": "Раздел временно недоступен",
+  "leaderboard.unavailableDescription": "Таблица лидеров сейчас отключена. Рейтинги и профили пользователей здесь не отображаются. Вы по-прежнему можете пользоваться портфолио и каталогом университетов.",
+  "leaderboard.goPortfolio": "В портфолио",
+  "leaderboard.goUniversities": "Каталог университетов",
   "roadmap.academics": "Учёба",
   "roadmap.tests": "Тесты",
   "roadmap.activities": "Активности",
@@ -658,6 +666,10 @@ export const ru: Record<TranslationKey, string> = {
 };
 
 export const kz: Record<TranslationKey, string> = {
+  "leaderboard.unavailableTitle": "Бөлім уақытша қолжетімсіз",
+  "leaderboard.unavailableDescription": "Көшбасшылар кестесі қазір өшірілген. Мұнда рейтингтер мен пайдаланушы профильдері көрсетілмейді. Портфолио мен университеттер каталогын әлі де пайдалана аласыз.",
+  "leaderboard.goPortfolio": "Портфолиоға өту",
+  "leaderboard.goUniversities": "Университеттер каталогы",
   "roadmap.academics": "Оқу",
   "roadmap.tests": "Тесттер",
   "roadmap.activities": "Белсенділіктер",

@@ -1,4 +1,5 @@
 # Disable leaderboard
+- [x] Replace the redirect with an EN/RU/KZ temporary-unavailable page; verified HTTP 200 without redirects, both navigation buttons, mobile layout, and eight focused tests without restoring rankings.
 - [x] Remove navigation and public-portfolio leaderboard controls; redirect old links to portfolio.
 - [x] Replace leaderboard RPC with an empty compatibility response without touching real records.
 - [x] Delete synthetic leaderboard profiles and obsolete display helpers/tests.
