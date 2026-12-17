@@ -1,3 +1,9 @@
+# Safe obsolete-data cleanup
+- [x] Clear retired bio texts without changing other profile data.
+- [x] Stop sending portfolio_public, retaining the database column and empty leaderboard RPC for compatibility.
+- [x] Remove the empty report route and unused EN/RU/KZ leaderboard labels; keep the unavailable leaderboard page.
+- [x] Verified 40 profiles unchanged except cleared bio (matching fingerprint), EN/RU/KZ portfolio requests with mocked success to preserve real records, unavailable leaderboard, report not-found page, 28 focused tests and build OK; no publishing.
+
 # Disable leaderboard
 - [x] Replace the redirect with an EN/RU/KZ temporary-unavailable page; verified HTTP 200 without redirects, both navigation buttons, mobile layout, and eight focused tests without restoring rankings.
 - [x] Remove navigation and public-portfolio leaderboard controls; redirect old links to portfolio.

@@ -18,7 +18,6 @@ import { Route as CvRouteImport } from './routes/cv'
 import { Route as EvaluatorRouteImport } from './routes/evaluator'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
-import { Route as ReportRouteImport } from './routes/report'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as UniversitiesRouteImport } from './routes/universities'
 
@@ -67,11 +66,6 @@ const PortfolioRoute = PortfolioRouteImport.update({
   path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ReportRoute = ReportRouteImport.update({
-  id: '/report',
-  path: '/report',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RoadmapRoute = RoadmapRouteImport.update({
   id: '/roadmap',
   path: '/roadmap',
@@ -93,7 +87,6 @@ export interface FileRoutesByFullPath {
   '/evaluator': typeof EvaluatorRoute
   '/leaderboard': typeof LeaderboardRoute
   '/portfolio': typeof PortfolioRoute
-  '/report': typeof ReportRoute
   '/roadmap': typeof RoadmapRoute
   '/universities': typeof UniversitiesRoute
 }
@@ -107,7 +100,6 @@ export interface FileRoutesByTo {
   '/evaluator': typeof EvaluatorRoute
   '/leaderboard': typeof LeaderboardRoute
   '/portfolio': typeof PortfolioRoute
-  '/report': typeof ReportRoute
   '/roadmap': typeof RoadmapRoute
   '/universities': typeof UniversitiesRoute
 }
@@ -122,7 +114,6 @@ export interface FileRoutesById {
   '/evaluator': typeof EvaluatorRoute
   '/leaderboard': typeof LeaderboardRoute
   '/portfolio': typeof PortfolioRoute
-  '/report': typeof ReportRoute
   '/roadmap': typeof RoadmapRoute
   '/universities': typeof UniversitiesRoute
 }
@@ -138,7 +129,6 @@ export interface FileRouteTypes {
     | '/evaluator'
     | '/leaderboard'
     | '/portfolio'
-    | '/report'
     | '/roadmap'
     | '/universities'
   fileRoutesByTo: FileRoutesByTo
@@ -152,7 +142,6 @@ export interface FileRouteTypes {
     | '/evaluator'
     | '/leaderboard'
     | '/portfolio'
-    | '/report'
     | '/roadmap'
     | '/universities'
   id:
@@ -166,7 +155,6 @@ export interface FileRouteTypes {
     | '/evaluator'
     | '/leaderboard'
     | '/portfolio'
-    | '/report'
     | '/roadmap'
     | '/universities'
   fileRoutesById: FileRoutesById
@@ -181,7 +169,6 @@ export interface RootRouteChildren {
   EvaluatorRoute: typeof EvaluatorRoute
   LeaderboardRoute: typeof LeaderboardRoute
   PortfolioRoute: typeof PortfolioRoute
-  ReportRoute: typeof ReportRoute
   RoadmapRoute: typeof RoadmapRoute
   UniversitiesRoute: typeof UniversitiesRoute
 }
@@ -251,13 +238,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/report': {
-      id: '/report'
-      path: '/report'
-      fullPath: '/report'
-      preLoaderRoute: typeof ReportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/roadmap': {
       id: '/roadmap'
       path: '/roadmap'
@@ -285,7 +265,6 @@ const rootRouteChildren: RootRouteChildren = {
   EvaluatorRoute: EvaluatorRoute,
   LeaderboardRoute: LeaderboardRoute,
   PortfolioRoute: PortfolioRoute,
-  ReportRoute: ReportRoute,
   RoadmapRoute: RoadmapRoute,
   UniversitiesRoute: UniversitiesRoute,
 }

@@ -142,7 +142,6 @@ function Portfolio() {
       annual_budget: profile.annual_budget ? Number(profile.annual_budget) : null,
       budget_currency: profile.budget_currency ?? "USD",
       needs_full_aid: Boolean(profile.needs_full_aid),
-      portfolio_public: profile.portfolio_public ?? true,
     };
     const { error } = await supabase.from("profiles").upsert(payload);
     setSaving(false);
