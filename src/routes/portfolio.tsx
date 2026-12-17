@@ -143,7 +143,6 @@ function Portfolio() {
       budget_currency: profile.budget_currency ?? "USD",
       needs_full_aid: Boolean(profile.needs_full_aid),
       portfolio_public: profile.portfolio_public ?? true,
-      bio: profile.bio ?? null,
     };
     const { error } = await supabase.from("profiles").upsert(payload);
     setSaving(false);
@@ -425,14 +424,6 @@ function Portfolio() {
                 })}
               </div>
             </div>
-
-            <Field label={t("text.141")}>
-              <Textarea
-                rows={4}
-                value={profile.bio ?? ""}
-                onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-              />
-            </Field>
 
             <Button className="w-fit rounded-full" onClick={saveProfile} disabled={saving}>
               {saving ? t("text.142") : t("text.143")}
