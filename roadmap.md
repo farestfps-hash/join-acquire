@@ -1,3 +1,8 @@
+# Claude scoring integration
+- [ ] Adapt the supplied model to real portfolio formats and missing catalogue inputs.
+- [ ] Use shared deterministic scores in evaluator, university cards and AI recommendations; keep EN/RU/KZ and private ownership.
+- [ ] Verify rule tests, running app, dependency update and build without publishing.
+
 # Safe obsolete-data cleanup
 - [x] Clear retired bio texts without changing other profile data.
 - [x] Stop sending portfolio_public, retaining the database column and empty leaderboard RPC for compatibility.

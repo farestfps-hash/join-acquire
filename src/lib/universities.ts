@@ -7,6 +7,12 @@ export type University = {
   country: Country;
   city: string;
   qs: number | null;
+  acceptance?: string | null;
+  acceptance_intl?: string;
+  need_blind_intl?: boolean;
+  ielts_min?: number;
+  unt_grant_cutoff?: number;
+  nuet_cutoff?: number;
   qsVerified?: boolean;
   qsLabel?: string;
   gpa: string;

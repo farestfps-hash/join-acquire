@@ -1,6 +1,9 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { calculateScores, scoringInputs, scoringUniversity } from "./scoring-adapter";
+import { estimateUniversityOdds } from "./scoring";
+import { UNIVERSITIES } from "./universities";
 import { minimizeAIContext } from "./ai-context";
 import { evaluationLanguageInstruction } from "./evaluation-language";
 import { languageSchema, roadmapSchema, matchesSchema, chatTranslationsSchema } from "./guidance-language";
@@ -58,15 +61,13 @@ Scores and admission estimates are approximate guidance only, never guaranteed o
 Return STRICT valid JSON without markdown. Generate complete natural text in English, Russian, and Kazakh in one response. Keep country codes, numeric values, and Safety/Match/Reach classifications identical across languages; translate only human-readable text.
 Schema:
 {
- "holistic_score": number 0-100,
- "countries": [{"country":"USA|Hong Kong|Kazakhstan|Europe","probability":number 0-100,"classification":"Safety|Match|Reach"}],
  "translations": {
    "en": {"summary":"2-4 sentences","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"Qualitative guidance, not a verified percentile"},
    "ru": {"summary":"...","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"..."},
    "kz": {"summary":"...","country_comments":{"USA":"..."},"strengths":["..."],"gaps":["..."],"missing_items":["..."],"benchmark_comment":"..."}
  }
 }
-Include a country_comments entry in every language for every country returned.`;
+Numeric scores are computed by the application. Do not calculate or return scores, probabilities or classifications. Explain the supplied fixed results; null means insufficient data. Country figures are catalogue medians, not chances of at least one admission. Include all four country_comments entries in every language.`;
 
 const evaluationTextSchema = z.object({
   summary: z.string(),
@@ -86,21 +87,16 @@ export const evaluateProfile = createServerFn({ method: "POST" })
     const { supabase, userId } = context as { supabase: Supa; userId: string };
     const bundle = await loadBundle(supabase, userId);
 
+    const scores = calculateScores(bundle);
     const raw = await callGemini([
       { role: "system", content: `${EVAL_SYSTEM}\n${evaluationLanguageInstruction(data.lang)}` },
       {
         role: "user",
-        content: `Applicant profile:\n${bundleText(bundle)}\n\nEvaluate every selected target country, or all four when none are selected.`,
+        content: `Applicant profile:\n${bundleText(bundle)}\n\nFixed deterministic results:\n${JSON.stringify(scores)}\nExplain these results without inventing or changing numbers.`,
       },
     ]);
 
     const parsed = z.object({
-      holistic_score: z.number().min(0).max(100),
-      countries: z.array(z.object({
-        country: z.enum(["USA", "Hong Kong", "Kazakhstan", "Europe"]),
-        probability: z.number().min(0).max(100),
-        classification: z.enum(["Safety", "Match", "Reach"]),
-      })),
       translations: z.object({
         en: evaluationTextSchema,
         ru: evaluationTextSchema,
@@ -111,16 +107,13 @@ export const evaluateProfile = createServerFn({ method: "POST" })
     const selected = parsed.translations[data.lang];
     const row = {
       user_id: userId,
-      holistic_score: Math.round(Number(parsed.holistic_score) || 0),
+      holistic_score: scores.total,
       summary: selected.summary,
-      countries: parsed.countries.map((country) => ({
-        ...country,
-        comment: selected.country_comments[country.country] ?? "",
-      })),
+      countries: Object.entries(scores.countries).map(([country, result]) => ({ country, probability: result.probability, classification: result.classification, comment: selected.country_comments[country] ?? "" })),
       strengths: selected.strengths,
       gaps: selected.gaps,
       missing_items: selected.missing_items,
-      benchmark: { comment: selected.benchmark_comment ?? "" },
+      benchmark: { comment: selected.benchmark_comment ?? "", scoring: scores },
       translations: parsed.translations,
     };
 
@@ -132,6 +125,13 @@ export const evaluateProfile = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
     return saved;
+  });
+
+export const getProfileScores = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context as { supabase: Supa; userId: string };
+    return calculateScores(await loadBundle(supabase, userId));
   });
 
 export const generateRoadmap = createServerFn({ method: "POST" })
@@ -233,7 +233,7 @@ export const matchUniversities = createServerFn({ method: "POST" })
 Selected language: ${data.lang}. ${MULTILINGUAL_GUIDANCE}
 Return STRICT valid JSON without markdown:
 {"matches":[{"university":"exact name from catalogue","country":"USA|Hong Kong|Kazakhstan|Europe","probability":number 0-100,"classification":"Safety|Match|Reach","translations":{"en":{"reason":"1-2 sentences","budget_fit":"budget and aid guidance"},"ru":{"reason":"...","budget_fit":"..."},"kz":{"reason":"...","budget_fit":"..."}}}],"advice":{"en":"2-3 sentences","ru":"...","kz":"..."}}
-Choose 9-12 universities across the applicant's target countries and Safety/Match/Reach categories.`,
+Numbers in this response are placeholders only and will be replaced by the application formula. Do not include numerical probability claims in reason, advice or budget text. Choose 9-12 universities across the applicant's target countries and Safety/Match/Reach categories.`,
       },
       {
         role: "user",
@@ -241,5 +241,14 @@ Choose 9-12 universities across the applicant's target countries and Safety/Matc
       },
     ]);
 
-    return matchesSchema.parse(parseJson<unknown>(raw));
+    const result = matchesSchema.parse(parseJson<unknown>(raw));
+    const inputs = scoringInputs(bundle);
+    return { ...result, matches: result.matches.flatMap(match => {
+      const uni = UNIVERSITIES.find(u => u.name === match.university && u.country === match.country);
+      if (!uni) return [];
+      const odds = estimateUniversityOdds(scoringUniversity(uni), inputs.profile, inputs.aps, inputs.honors, inputs.ecs);
+      if (odds.probability === null || odds.classification === null) return [];
+      return [{ ...match, probability: odds.probability, classification: odds.classification }];
+    }) };
+
   });

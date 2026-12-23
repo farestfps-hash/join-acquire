@@ -17,7 +17,7 @@ import {
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { evaluateProfile } from "@/lib/ai.functions";
+import { getProfileScores, evaluateProfile } from "@/lib/ai.functions";
 import { localizeEvaluation, type StoredEvaluation } from "@/lib/evaluation-language";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -46,8 +46,8 @@ export const Route = createFileRoute("/evaluator")({
 
 type CountryResult = {
   country: string;
-  probability: number;
-  classification: string;
+  probability: number | null;
+  classification: string | null;
   comment: string;
 };
 
@@ -73,6 +73,8 @@ function Evaluator() {
   const { t, lang, countryLabel } = useLanguage();
   const { user, loading } = useAuth();
   const run = useServerFn(evaluateProfile);
+  const compute = useServerFn(getProfileScores);
+  const [scores, setScores] = useState<Awaited<ReturnType<typeof getProfileScores>> | null>(null);
   const [evaluation, setEvaluation] = useState<StoredEvaluation | null>(null);
   const [busy, setBusy] = useState(false);
   const [gpa, setGpa] = useState<number | null>(null);
@@ -94,8 +96,9 @@ function Evaluator() {
       supabase.from("profiles").select("gpa_unweighted").eq("id", user.id).maybeSingle(),
     ]);
     setEvaluation(data);
+    try { setScores(await compute()); } catch (err) { toast.error(localizedError(err, lang, "text.054")); }
     setGpa(prof.data?.gpa_unweighted ? Number(prof.data.gpa_unweighted) : null);
-  }, [user]);
+  }, [user, compute]);
 
   useEffect(() => {
     void load();
@@ -106,6 +109,7 @@ function Evaluator() {
     try {
       const result = await run({ data: { lang } });
       setEvaluation(result);
+      setScores(await compute());
       toast.success(t("text.053"));
     } catch (err) {
       toast.error(localizedError(err, lang, "text.054"));
@@ -133,8 +137,8 @@ function Evaluator() {
     );
   }
 
-  const countries: CountryResult[] = localized?.countries ?? [];
-  const score = evaluation?.holistic_score ?? 0;
+  const countries: CountryResult[] = scores ? Object.entries(scores.countries).map(([country, result]) => ({ country, probability: result.probability, classification: result.classification, comment: localized?.countries.find(c => c.country === country)?.comment ?? "" })) : localized?.countries ?? [];
+  const score = scores?.total ?? evaluation?.holistic_score ?? 0;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -159,7 +163,8 @@ function Evaluator() {
         </Button>
       </div>
 
-      {!evaluation && !busy && (
+      <p className="mt-5 text-sm text-muted-foreground">{t("scoring.notice")}</p>
+      {!evaluation && !scores && !busy && (
         <div className="surface-card mt-10 p-10 text-center">
           <p className="text-muted-foreground">
             
@@ -171,25 +176,30 @@ function Evaluator() {
         </div>
       )}
 
+      {evaluation && scores && <p className="mt-4 text-sm text-muted-foreground">{t("scoring.legacy")}</p>}
       {evaluation && localized && !localized.hasSavedTranslation && (
         <p className="mt-5 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
           {t("evaluator.legacyLanguage")}
         </p>
       )}
 
-      {evaluation && localized && (
+      {(scores || (evaluation && localized)) && (
         <div className="mt-10 grid gap-6">
           <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
             <div className="surface-card p-7 text-center">
               <p className="text-sm font-medium text-muted-foreground">{t("evaluator.holisticScore")}</p>
-              <p className="mt-3 font-display text-6xl font-extrabold text-primary">{score}%</p>
+              <p className="mt-3 font-display text-6xl font-extrabold text-primary">{score}/100</p>
               <Progress value={score} className="mt-5" />
-              <p className="mt-4 text-sm text-muted-foreground">{localized.summary}</p>
+              {scores && <div className="mt-5 grid gap-2 text-left text-xs" data-testid="score-breakdown">
+                {([['academics', 0.35], ['tests', 0.25], ['honors', 0.2], ['ecs', 0.2]] as const).map(([key, weight]) => <div key={key} className="flex justify-between"><span>{t(`scoring.${key}`)}</span><span>{(scores.breakdown[key] * weight).toFixed(1)} / {weight * 100}</span></div>)}
+              </div>}
+              {!evaluation && <Button className="mt-5 rounded-full" onClick={evaluate} disabled={busy}>{t("text.059")}</Button>}
+              <p className="mt-4 text-sm text-muted-foreground">{localized?.summary}</p>
             </div>
 
             <div className="surface-card p-7">
               <h2 className="text-lg font-bold">{t("text.062")}</h2>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("text.230")}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t("scoring.country")} {t("scoring.cutoff")}</p>
               <div className="mt-5 grid gap-4">
                 {countries.map((c) => (
                   <div key={c.country}>
@@ -206,12 +216,12 @@ function Evaluator() {
                                 : "outline"
                           }
                         >
-                          {t(c.classification === "Safety" ? "university.safety" : c.classification === "Match" ? "university.match" : "university.reach")}
+                          {c.classification === null ? t("scoring.noData") : t(c.classification === "Safety" ? "university.safety" : c.classification === "Match" ? "university.match" : "university.reach")}
                         </Badge>
-                        <span className="font-bold text-primary">{c.probability}%</span>
+                        <span className="font-bold text-primary">{c.probability === null ? "—" : `${c.probability}%`}</span>
                       </span>
                     </div>
-                    <Progress value={c.probability} className="mt-2" />
+                    {c.probability !== null && <Progress value={c.probability} className="mt-2" />}
                     <p className="mt-2 text-xs text-muted-foreground">{c.comment}</p>
                   </div>
                 ))}
@@ -223,19 +233,19 @@ function Evaluator() {
             <FeedbackCard
               icon={CheckCircle2}
               title={t("text.063")}
-              items={localized.strengths}
+              items={localized?.strengths ?? []}
               tone="text-lime"
             />
             <FeedbackCard
               icon={AlertTriangle}
               title={t("text.064")}
-              items={localized.gaps}
+              items={localized?.gaps ?? []}
               tone="text-destructive"
             />
             <FeedbackCard
               icon={TrendingUp}
               title={t("text.065")}
-              items={localized.missing_items}
+              items={localized?.missing_items ?? []}
               tone="text-primary"
             />
           </div>

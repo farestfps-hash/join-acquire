@@ -57,8 +57,9 @@ function UniversitiesPage() {
   const run = useServerFn(matchUniversities);
   const [country, setCountry] = useState<Country | "Все">("Все");
   const [profile, setProfile] = useState<any>({});
-  const [apCount, setApCount] = useState(0);
-  const [bonus, setBonus] = useState(0);
+  const [aps, setAps] = useState<Record<string, unknown>[]>([]);
+  const [honors, setHonors] = useState<Record<string, unknown>[]>([]);
+  const [ecs, setEcs] = useState<Record<string, unknown>[]>([]);
   const [active, setActive] = useState<University | null>(null);
   const [busy, setBusy] = useState(false);
   const [aiResult, setAi] = useState<UniversityMatches | null>(null);
@@ -69,17 +70,14 @@ function UniversitiesPage() {
     if (!user) return;
     const [p, a, h, e] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("ap_exams").select("score").eq("user_id", user.id),
-      supabase.from("olympiads_honors").select("level").eq("user_id", user.id),
-      supabase.from("extracurriculars").select("id").eq("user_id", user.id),
+      supabase.from("ap_exams").select("subject,score,status").eq("user_id", user.id),
+      supabase.from("olympiads_honors").select("name,level,placement,role").eq("user_id", user.id),
+      supabase.from("extracurriculars").select("title,role,hours_per_week,years_active,key_impact").eq("user_id", user.id),
     ]);
     setProfile(p.data ?? {});
-    setApCount((a.data ?? []).length);
-    const honorBonus = (h.data ?? []).reduce((sum: number, row: any) => {
-      const lvl = String(row.level ?? "");
-      return sum + (lvl === "International" ? 6 : lvl === "National" ? 4 : 2);
-    }, 0);
-    setBonus(Math.min(18, honorBonus) + Math.min(6, (e.data ?? []).length));
+    setAps(a.data ?? []);
+    setHonors(h.data ?? []);
+    setEcs(e.data ?? []);
   }, [user]);
 
   useEffect(() => {
@@ -88,10 +86,10 @@ function UniversitiesPage() {
 
   const list = useMemo(
     () =>
-      UNIVERSITIES.filter((u) => country === "Все" || u.country === country).map((u) => localizeUniversity(u, lang))
-        .map((u) => ({ uni: u, odds: estimateOdds(u, profile, bonus, apCount) }))
+      UNIVERSITIES.filter((u) => country === "Все" || u.country === country)
+        .map((u) => ({ uni: localizeUniversity(u, lang), odds: user ? estimateOdds(u, profile, aps, honors, ecs) : null }))
         .sort((a, b) => (a.uni.qs ?? Infinity) - (b.uni.qs ?? Infinity)),
-    [country, profile, bonus, apCount, lang],
+    [country, profile, aps, honors, ecs, lang, user],
   );
 
   async function generateMatch() {
@@ -137,6 +135,7 @@ function UniversitiesPage() {
         {t("text.220")}
       </p>
 
+      <p className="mt-3 text-xs text-muted-foreground">{t("scoring.notice")}</p>
       {/* AI match */}
       <section className="surface-card mt-8 p-7">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -229,8 +228,8 @@ function UniversitiesPage() {
                 {uni.city} · {countryLabel(uni.country)}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds.classification]}>
-                  {t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%
+                <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds?.classification ?? "Reach"]}>
+                  {odds?.classification ? <>{t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%</> : t("scoring.noData")}
                 </Badge>
                 <span className="text-xs text-muted-foreground">GPA {uni.gpa}</span>
               </div>
@@ -252,7 +251,7 @@ function UniversitiesPage() {
           {activeUniversity && (
             <UniDetails
               uni={activeUniversity}
-              odds={estimateOdds(activeUniversity, profile, bonus, apCount)}
+              odds={user ? estimateOdds(UNIVERSITIES.find(u => u.id === activeUniversity.id) ?? activeUniversity, profile, aps, honors, ecs) : null}
               onAddDeadline={(d) => addDeadline(activeUniversity, d)}
             />
           )}
@@ -268,7 +267,7 @@ function UniDetails({
   onAddDeadline,
 }: {
   uni: University;
-  odds: Odds;
+  odds: Odds | null;
   onAddDeadline: (d: { label: string; date: string }) => void;
 }) {
   const { t, lang, countryLabel } = useLanguage();
@@ -291,16 +290,16 @@ function UniDetails({
       <div className="rounded-2xl border border-border p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold">{t("text.229")}</span>
-          <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds.classification]}>
-            {t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%
+          <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds?.classification ?? "Reach"]}>
+            {odds?.classification ? <>{t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%</> : t("scoring.noData")}
           </Badge>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${odds.probability}%` }} />
+          <div className="h-full rounded-full bg-primary" style={{ width: `${odds?.probability ?? 0}%` }} />
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           
-          {t("text.230")}
+          {t("scoring.notice")} {odds?.confidence === "low" && t("scoring.low")} {odds?.probability === null && t("scoring.cutoff")}
         </p>
       </div>
 

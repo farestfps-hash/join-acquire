@@ -4,8 +4,8 @@ export type EvaluationClassification = "Safety" | "Match" | "Reach";
 
 export type EvaluationCountry = {
   country: string;
-  probability: number;
-  classification: EvaluationClassification;
+  probability: number | null;
+  classification: EvaluationClassification | null;
   comment: string;
 };
 
@@ -77,8 +77,8 @@ function readCountries(value: unknown): EvaluationCountry[] {
     const comment = item["comment"];
     if (
       typeof country !== "string" ||
-      typeof probability !== "number" ||
-      (classification !== "Safety" && classification !== "Match" && classification !== "Reach")
+      (typeof probability !== "number" && probability !== null) ||
+      (classification !== "Safety" && classification !== "Match" && classification !== "Reach" && classification !== null)
     ) {
       return [];
     }

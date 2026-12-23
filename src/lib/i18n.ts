@@ -4,6 +4,17 @@ export type Lang = "en" | "ru" | "kz";
 export const SUPPORTED_LANGUAGES: readonly Lang[] = ["en", "ru", "kz"] as const;
 
 export const en = {
+  "scoring.notice": "Formula v1: expert-selected, uncalibrated coefficients. AI provides text advice only. Estimates are not verified admission probabilities.",
+  "scoring.country": "Country figures are medians across calculable universities in the catalogue, not the chance of at least one admission.",
+  "scoring.noData": "Insufficient data to calculate",
+  "scoring.low": "Low confidence: estimated baseline or missing verified inputs.",
+  "scoring.academics": "Academics (35%)",
+  "scoring.tests": "Tests (25%)",
+  "scoring.honors": "Honors (20%)",
+  "scoring.ecs": "Activities (20%)",
+  "scoring.legacy": "Saved advice may refer to an earlier AI score. Generate new advice to align it with the formula.",
+  "scoring.cutoff": "For Kazakhstan grants and NUET, verified previous cutoffs are required. No cutoff is invented.",
+
   "leaderboard.unavailableTitle": "Temporarily unavailable",
   "leaderboard.unavailableDescription": "The leaderboard is currently disabled. Rankings and user profiles are not displayed here. You can still use your portfolio and explore universities.",
   "leaderboard.goPortfolio": "Go to portfolio",
@@ -313,6 +324,17 @@ export const en = {
 } as const;
 export type TranslationKey = keyof typeof en;
 export const ru: Record<TranslationKey, string> = {
+  "scoring.notice": "Формула v1: экспертные коэффициенты, без статистической калибровки. ИИ даёт только текстовые советы. Оценки не являются проверенными вероятностями поступления.",
+  "scoring.country": "Показатель страны — медиана по вузам каталога, где возможен расчёт, а не шанс поступить хотя бы в один вуз.",
+  "scoring.noData": "Недостаточно данных для расчёта",
+  "scoring.low": "Низкая достоверность: оценочная база или нет подтверждённых данных.",
+  "scoring.academics": "Академика (35%)",
+  "scoring.tests": "Экзамены (25%)",
+  "scoring.honors": "Награды (20%)",
+  "scoring.ecs": "Активности (20%)",
+  "scoring.legacy": "Сохранённые советы могут относиться к прежнему ИИ-баллу. Создайте новые советы, чтобы согласовать их с формулой.",
+  "scoring.cutoff": "Для грантов Казахстана и NUET нужны подтверждённые проходные баллы прошлых лет. Отсутствующие пороги не выдумываются.",
+
   "leaderboard.unavailableTitle": "Раздел временно недоступен",
   "leaderboard.unavailableDescription": "Таблица лидеров сейчас отключена. Рейтинги и профили пользователей здесь не отображаются. Вы по-прежнему можете пользоваться портфолио и каталогом университетов.",
   "leaderboard.goPortfolio": "В портфолио",
@@ -622,6 +644,17 @@ export const ru: Record<TranslationKey, string> = {
 };
 
 export const kz: Record<TranslationKey, string> = {
+  "scoring.notice": "v1 формуласы: сарапшы таңдаған коэффициенттер, статистикалық калибрлеусіз. ЖИ тек мәтіндік кеңес береді. Бағалар расталған түсу ықтималдығы емес.",
+  "scoring.country": "Ел көрсеткіші — есептеуге болатын каталог университеттерінің медианасы, кемінде бір университетке түсу мүмкіндігі емес.",
+  "scoring.noData": "Есептеуге деректер жеткіліксіз",
+  "scoring.low": "Сенімділігі төмен: болжамды негіз немесе расталған деректер жоқ.",
+  "scoring.academics": "Академиялық көрсеткіштер (35%)",
+  "scoring.tests": "Емтихандар (25%)",
+  "scoring.honors": "Марапаттар (20%)",
+  "scoring.ecs": "Белсенділіктер (20%)",
+  "scoring.legacy": "Сақталған кеңестер бұрынғы ЖИ бағасына қатысты болуы мүмкін. Формуламен сәйкестендіру үшін жаңа кеңес жасаңыз.",
+  "scoring.cutoff": "Қазақстан гранттары мен NUET үшін өткен жылдардың расталған өту балдары қажет. Жоқ шектер ойдан шығарылмайды.",
+
   "leaderboard.unavailableTitle": "Бөлім уақытша қолжетімсіз",
   "leaderboard.unavailableDescription": "Көшбасшылар кестесі қазір өшірілген. Мұнда рейтингтер мен пайдаланушы профильдері көрсетілмейді. Портфолио мен университеттер каталогын әлі де пайдалана аласыз.",
   "leaderboard.goPortfolio": "Портфолиоға өту",
