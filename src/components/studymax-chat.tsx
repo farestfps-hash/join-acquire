@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 import type { ChatTranslations } from "@/lib/guidance-language";
+import { chatHistory } from "@/lib/chat-history";
 type Msg = { role: "user" | "assistant"; content: string; translations?: ChatTranslations };
 
 export function StudymaxChat() {
@@ -41,7 +42,7 @@ export function StudymaxChat() {
     setInput("");
     setBusy(true);
     try {
-      const res = await send({ data: { lang, messages: next.filter((m) => m.content).map((m) => ({ role: m.role, content: m.translations?.[lang] ?? m.content })) } });
+      const res = await send({ data: { lang, messages: chatHistory(next).map((m) => ({ role: m.role, content: m.translations?.[lang] ?? m.content })) } });
       setMessages([...next, { role: "assistant", content: res.reply, translations: res.translations }]);
     } catch (err) {
       setMessages([

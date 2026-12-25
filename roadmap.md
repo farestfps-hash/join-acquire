@@ -1,7 +1,9 @@
-# Claude scoring integration
-- [ ] Adapt the supplied model to real portfolio formats and missing catalogue inputs.
-- [ ] Use shared deterministic scores in evaluator, university cards and AI recommendations; keep EN/RU/KZ and private ownership.
-- [ ] Verify rule tests, running app, dependency update and build without publishing.
+# Three scoring/chat fixes
+- [x] Keep Kazakhstan estimates uncalculated; add verified test minimums, official sources, years and program scopes for NU/KIMEP, plus the missing-data list.
+- [x] Retain uncalculated universities in AI recommendations and separate total-score threshold checks from admission probability.
+- [x] Parse saved activity periods and show invalid/reversed periods in the portfolio instead of assuming zero years.
+- [x] Bound chat context to 20 user-led messages while retaining the full visible transcript and allowing recovery after errors.
+- [x] Verified 63 Bun rule tests plus 4 Vitest download tests, build OK, EN/RU/KZ labels, sourced NU threshold, 28-item missing-data list, invalid portfolio period and 24 chat sends with recovery. Browser profile/matching/chat responses were mocked to preserve user data and avoid inference; real inference was not re-run. Package update applied; not published.
 
 # Safe obsolete-data cleanup
 - [x] Clear retired bio texts without changing other profile data.

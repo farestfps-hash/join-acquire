@@ -1,4 +1,4 @@
-import { translate, localizedError } from "@/lib/i18n";
+import { translate, localizedError, type Lang } from "@/lib/i18n";
 import { useLanguage } from "@/lib/language";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -45,11 +45,20 @@ export const Route = createFileRoute("/universities")({
   component: UniversitiesPage,
 });
 
-const CLS_STYLE: Record<Odds["classification"], string> = {
+const CLS_STYLE: Record<NonNullable<Odds["classification"]>, string> = {
   Safety: "bg-lime/20 text-lime border-lime/40",
   Match: "bg-primary/10 text-primary border-primary/30",
   Reach: "bg-destructive/10 text-destructive border-destructive/30",
 };
+
+function oddsLabel(odds: Pick<Odds, 'classification' | 'probability' | 'eligibility' | 'activityPeriodInvalid'> | null, lang: Lang) {
+  if (odds?.activityPeriodInvalid) return translate(lang, 'activity.correctPeriod');
+  if (odds?.eligibility) return translate(lang, odds.eligibility === 'passes' ? 'admissions.passes' : odds.eligibility === 'fails' ? 'admissions.fails' : odds.eligibility === 'multiple' ? 'admissions.multiple' : 'admissions.scoreNeeded');
+  if (!odds?.classification || odds.probability === null) return translate(lang, 'admissions.uncalculated');
+  return `${translate(lang, odds.classification === 'Safety' ? 'university.safety' : odds.classification === 'Match' ? 'university.match' : 'university.reach')} · ${odds.probability}%`;
+}
+
+const missingKazakhstan = UNIVERSITIES.filter(uni => uni.country === 'Kazakhstan' && !uni.admission_requirements?.length);
 
 function UniversitiesPage() {
   const { t, lang, countryLabel } = useLanguage();
@@ -170,7 +179,7 @@ function UniversitiesPage() {
                     variant="outline"
                     className={"rounded-full " + (CLS_STYLE[m.classification as never] ?? "")}
                   >
-                    {t(m.classification === "Safety" ? "university.safety" : m.classification === "Match" ? "university.match" : "university.reach")} · {m.probability}%
+                    {oddsLabel(m, lang)}
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{countryLabel(m.country)}</p>
@@ -191,7 +200,14 @@ function UniversitiesPage() {
             {t("text.225")}
           </p>
         )}
+        {ai && ai.matches.length === 0 && <p role="status" className="mt-4 text-sm text-muted-foreground">{t('admissions.emptyMatches')}</p>}
       </section>
+
+      <details className="surface-card mt-6 p-5">
+        <summary className="cursor-pointer font-semibold">{t('admissions.missingTitle', { count: missingKazakhstan.length })}</summary>
+        <p className="mt-3 text-sm text-muted-foreground">{t('admissions.noSource')}</p>
+        <ul className="mt-3 list-inside list-disc text-sm">{missingKazakhstan.map(uni => <li key={uni.id}>{uni.name}</li>)}</ul>
+      </details>
 
       {/* Explorer */}
       <div className="mt-10 flex flex-wrap gap-2">
@@ -228,8 +244,8 @@ function UniversitiesPage() {
                 {uni.city} · {countryLabel(uni.country)}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds?.classification ?? "Reach"]}>
-                  {odds?.classification ? <>{t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%</> : t("scoring.noData")}
+                <Badge variant="outline" className={"rounded-full " + (odds?.classification ? CLS_STYLE[odds.classification] : '')}>
+                  {oddsLabel(odds, lang)}
                 </Badge>
                 <span className="text-xs text-muted-foreground">GPA {uni.gpa}</span>
               </div>
@@ -251,6 +267,7 @@ function UniversitiesPage() {
           {activeUniversity && (
             <UniDetails
               uni={activeUniversity}
+              testScores={profile}
               odds={user ? estimateOdds(UNIVERSITIES.find(u => u.id === activeUniversity.id) ?? activeUniversity, profile, aps, honors, ecs) : null}
               onAddDeadline={(d) => addDeadline(activeUniversity, d)}
             />
@@ -264,10 +281,12 @@ function UniversitiesPage() {
 function UniDetails({
   uni,
   odds,
+  testScores,
   onAddDeadline,
 }: {
   uni: University;
   odds: Odds | null;
+  testScores: Record<string, unknown>;
   onAddDeadline: (d: { label: string; date: string }) => void;
 }) {
   const { t, lang, countryLabel } = useLanguage();
@@ -289,19 +308,35 @@ function UniDetails({
 
       <div className="rounded-2xl border border-border p-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold">{t("text.229")}</span>
-          <Badge variant="outline" className={"rounded-full " + CLS_STYLE[odds?.classification ?? "Reach"]}>
-            {odds?.classification ? <>{t(`university.${odds.classification.toLowerCase()}` as "university.safety" | "university.match" | "university.reach")} · {odds.probability}%</> : t("scoring.noData")}
+          <span className="text-sm font-semibold">{uni.country === 'Kazakhstan' ? t('admissions.title') : t("text.229")}</span>
+          <Badge variant="outline" className={"rounded-full " + (odds?.classification ? CLS_STYLE[odds.classification] : '')}>
+            {oddsLabel(odds, lang)}
           </Badge>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+        {odds?.probability != null && <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
           <div className="h-full rounded-full bg-primary" style={{ width: `${odds?.probability ?? 0}%` }} />
-        </div>
+        </div>}
         <p className="mt-2 text-xs text-muted-foreground">
           
-          {t("scoring.notice")} {odds?.confidence === "low" && t("scoring.low")} {odds?.probability === null && t("scoring.cutoff")}
+          {uni.country === 'Kazakhstan' ? t('admissions.notice') : <>{t("scoring.notice")} {odds?.confidence === "low" && t("scoring.low")}</>}
         </p>
       </div>
+
+      {uni.country === 'Kazakhstan' && <section>
+        <h4 className="text-sm font-bold">{t('admissions.title')}</h4>
+        <p className="mt-2 text-xs text-muted-foreground">{t('admissions.notice')}</p>
+        {!uni.admission_requirements?.length && <p className="mt-3 text-sm">{t('admissions.noSource')}</p>}
+        {uni.admission_requirements?.map(requirement => {
+          const value = testScores[requirement.test_type === 'NUET' ? 'nuet_score' : 'unt_score'];
+          const hasScore = value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+          return <div key={requirement.scope} className="mt-3 rounded-xl border border-border p-3 text-sm">
+            <p className="font-semibold">{requirement.test_type} ≥ {requirement.minimum_score} · {t('admissions.year', { year: requirement.data_year })}</p>
+            <p className="mt-1">{t(`admissions.${requirement.scope}`)}</p>
+            <p className="mt-2 font-medium">{t(!hasScore ? 'admissions.scoreNeeded' : Number(value) >= requirement.minimum_score ? 'admissions.passes' : 'admissions.fails')}</p>
+            <a className="mt-2 inline-block text-primary underline" href={requirement.official_source} target="_blank" rel="noreferrer">{t('admissions.source')}</a>
+          </div>;
+        })}
+      </section>}
 
       <section>
         <h4 className="flex items-center gap-2 text-sm font-bold">

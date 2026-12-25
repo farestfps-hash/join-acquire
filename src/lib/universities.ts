@@ -1,5 +1,12 @@
 import { QS_2027, qsRankNumber } from "./qs-rankings";
 export type Country = "USA" | "Hong Kong" | "Kazakhstan" | "Europe";
+export type AdmissionRequirement = {
+  minimum_score: number;
+  test_type: 'UNT' | 'NUET';
+  official_source: string;
+  data_year: number;
+  scope: 'nu' | 'kimep50' | 'kimep75';
+};
 
 export type University = {
   id: string;
@@ -13,6 +20,7 @@ export type University = {
   ielts_min?: number;
   unt_grant_cutoff?: number;
   nuet_cutoff?: number;
+  admission_requirements?: AdmissionRequirement[];
   qsVerified?: boolean;
   qsLabel?: string;
   gpa: string;
@@ -3920,6 +3928,7 @@ const RAW: Raw[] = [
   },
   {
     "id": "nazarbayev-university",
+    "admission_requirements": [{ "minimum_score": 120, "test_type": "NUET", "official_source": "https://nu.edu.kz/wp-content/uploads/2026/04/admission-policy-and-procedures-to-the-nazarbayev-university-foundation-year-program-and-undergraduate-program-of-nu-1.pdf", "data_year": 2026, "scope": "nu" }],
     "name": "Nazarbayev University (NU)",
     "country": "Kazakhstan",
     "city": "Astana",
@@ -4042,6 +4051,10 @@ const RAW: Raw[] = [
   },
   {
     "id": "kimep-university",
+    "admission_requirements": [
+      { "minimum_score": 50, "test_type": "UNT", "official_source": "https://www.kimep.kz/prospective-students/files/2026/04/HowToApplyENGUgrad.pdf", "data_year": 2026, "scope": "kimep50" },
+      { "minimum_score": 75, "test_type": "UNT", "official_source": "https://www.kimep.kz/prospective-students/files/2026/04/HowToApplyENGUgrad.pdf", "data_year": 2026, "scope": "kimep75" }
+    ],
     "name": "KIMEP University",
     "country": "Kazakhstan",
     "city": "Almaty",

@@ -34,7 +34,8 @@ test("unverified deadlines are estimates and random campus images are removed", 
 test("missing QS rank yields finite heuristic odds without inventing a rank", () => {
   const university = UNIVERSITIES.find((u) => u.qs === null);
   assert.ok(university);
-  assert.equal(estimateOdds(university, {}).probability, 47);
+  // Claude v1 logistic baseline plus missing-GPA and typical-applicant adjustments.
+  assert.equal(estimateOdds(university, {}).probability, 15);
 });
 
 test("existing evaluator algorithm retains 620 deterministic synthetic points", () => {

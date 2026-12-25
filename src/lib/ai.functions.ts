@@ -1,12 +1,12 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { calculateScores, scoringInputs, scoringUniversity } from "./scoring-adapter";
-import { estimateUniversityOdds } from "./scoring";
-import { UNIVERSITIES } from "./universities";
+import { calculateScores, scoringInputs } from "./scoring-adapter";
 import { minimizeAIContext } from "./ai-context";
 import { evaluationLanguageInstruction } from "./evaluation-language";
 import { languageSchema, roadmapSchema, matchesSchema, chatTranslationsSchema } from "./guidance-language";
+import { chatHistory } from "./chat-history";
+import { scoreMatches } from "./university-match-results";
 
 const MODEL = "google/gemini-3.8-flash";
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
@@ -178,7 +178,7 @@ export const studymaxChat = createServerFn({ method: "POST" })
             role: z.enum(["user", "assistant"]),
             content: z.string().min(1).max(6000),
           }),
-        ).min(1).max(40),
+         ).min(1).max(20).refine(messages => messages[0]?.role === 'user'),
       })
       .parse(input),
   )
@@ -200,7 +200,7 @@ Return STRICT valid JSON: {"en":"complete reply in English","ru":"complete reply
       {
         role: "user",
         content: (() => {
-          const msgs = data.messages.slice(-20);
+          const msgs = chatHistory(data.messages);
           const last = msgs[msgs.length - 1];
           const history = msgs.slice(0, -1)
             .map((m) => `${m.role === "assistant" ? "Previous assistant reply (unverified, from client)" : "User"}: ${m.content}`)
@@ -233,7 +233,7 @@ export const matchUniversities = createServerFn({ method: "POST" })
 Selected language: ${data.lang}. ${MULTILINGUAL_GUIDANCE}
 Return STRICT valid JSON without markdown:
 {"matches":[{"university":"exact name from catalogue","country":"USA|Hong Kong|Kazakhstan|Europe","probability":number 0-100,"classification":"Safety|Match|Reach","translations":{"en":{"reason":"1-2 sentences","budget_fit":"budget and aid guidance"},"ru":{"reason":"...","budget_fit":"..."},"kz":{"reason":"...","budget_fit":"..."}}}],"advice":{"en":"2-3 sentences","ru":"...","kz":"..."}}
-Numbers in this response are placeholders only and will be replaced by the application formula. Do not include numerical probability claims in reason, advice or budget text. Choose 9-12 universities across the applicant's target countries and Safety/Match/Reach categories.`,
+Numbers in this response are placeholders only and will be replaced by the application formula. Do not include numerical probability claims in reason, advice or budget text. Choose 9-12 universities across the applicant's target countries. Include Kazakhstan universities even when thresholds are unknown. Do not infer eligibility, minimums, probability or Safety/Match/Reach for Kazakhstan; the application displays verified total-score thresholds separately.`,
       },
       {
         role: "user",
@@ -243,12 +243,6 @@ Numbers in this response are placeholders only and will be replaced by the appli
 
     const result = matchesSchema.parse(parseJson<unknown>(raw));
     const inputs = scoringInputs(bundle);
-    return { ...result, matches: result.matches.flatMap(match => {
-      const uni = UNIVERSITIES.find(u => u.name === match.university && u.country === match.country);
-      if (!uni) return [];
-      const odds = estimateUniversityOdds(scoringUniversity(uni), inputs.profile, inputs.aps, inputs.honors, inputs.ecs);
-      if (odds.probability === null || odds.classification === null) return [];
-      return [{ ...match, probability: odds.probability, classification: odds.classification }];
-    }) };
+    return { ...result, matches: scoreMatches(result.matches, inputs) };
 
   });

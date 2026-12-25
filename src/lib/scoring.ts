@@ -1,3 +1,4 @@
+import type { AdmissionRequirement } from './universities';
 export const SCORING_VERSION = "claude-v1";
 // Join&Acquire: детерминированная модель оценки (v1, коэффициенты экспертные, не откалиброваны)
 export type Region = 'USA' | 'Hong Kong' | 'Kazakhstan' | 'Europe';
@@ -21,10 +22,13 @@ export interface University {
   acceptance_intl?: string; ielts_min?: number; need_blind_intl?: boolean;
   unt_grant_cutoff?: number;   // проходной на грант прошлого года по специальности
   nuet_cutoff?: number;        // реальный проходной, не минимальный
+  admission_requirements?: AdmissionRequirement[];
 }
 export interface Odds {
   probability: number | null; classification: Class | null; confidence: 'low' | 'medium';
   explanation: string;
+  eligibility?: 'passes' | 'fails' | 'missing-score' | 'multiple';
+  activityPeriodInvalid?: boolean;
   breakdown: { baseOdds: number; academicDelta: number; testDelta: number; honorsBonus: number; ecBonus: number; aidPenalty: number };
 }
 
@@ -110,32 +114,19 @@ export function estimateUniversityOdds(
 
   const h = honorsIndex(honors);
   const rateText = u.acceptance_intl ?? u.acceptance;
-  const rate = nums(rateText).length ? clip(nums(rateText)[0] / 100, 0.01, 0.95) : null;
+  const firstRate = nums(rateText)[0];
+  const rate = firstRate !== undefined ? clip(firstRate / 100, 0.01, 0.95) : null;
 
   // Казахстан: конкурс баллов, а не холистический отбор
-  if (region === 'Kazakhstan' && (u.unt || u.nuet)) {
-    const isNuet = !!u.nuet;
-    const score = isNuet ? p.nuet_score : p.unt_score;
-    const min = nums(isNuet ? u.nuet : u.unt)[0];
-    if (score === undefined) return none(`Нужен результат ${isNuet ? 'NUET' : 'ЕНТ'}.`);
-    if (min === undefined) return none("Missing minimum score.");
-    if (score < min) return none(`Балл ниже минимального (${min}).`);
-    const cutoff = isNuet ? u.nuet_cutoff : p.needs_full_aid ? u.unt_grant_cutoff : min;
-    if (cutoff === undefined)
-      return none(`Минимум пройден. Для расчёта шанса нужен проходной балл прошлого года.`);
-    // Платное отделение по ЕНТ: выше минимума шанс высокий
-    const z = !isNuet && !p.needs_full_aid
-      ? 2 + (score - min) / 6
-      : (score - cutoff) / (isNuet ? 10 : 5) + 0.8 * h;
-    const prob = pct(sigmoid(z));
-    return {
-      probability: prob, classification: classify(prob, null), confidence: 'medium',
-      explanation: `Сравнение балла ${score} с порогом ${cutoff}. Льготы за олимпиады проверьте в правилах приёма.`,
-      breakdown: { ...zero, testDelta: prob },
-    };
+  if (region === 'Kazakhstan') {
+    const requirements = u.admission_requirements ?? [];
+    const requirement = requirements[0];
+    if (!requirement) return none('Missing verified admissions thresholds.');
+    if (requirements.length > 1) return { ...none('Program-specific minimums; check each threshold.'), eligibility: 'multiple' };
+    const score = requirement.test_type === 'NUET' ? p.nuet_score : p.unt_score;
+    return { ...none('Total-score minimum only; subject requirements and competition must be checked separately.'),
+      eligibility: score === undefined ? 'missing-score' : score >= requirement.minimum_score ? 'passes' : 'fails' };
   }
-
-  if (region === "Kazakhstan") return none("Missing admissions thresholds.");
 
   // Остальные: логистическая модель
   const qs = u.qs ? 0.08 + 0.77 * Math.min(1, Math.log10(u.qs) / 3) : 0.5;

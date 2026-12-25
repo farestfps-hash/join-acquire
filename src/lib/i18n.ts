@@ -4,6 +4,23 @@ export type Lang = "en" | "ru" | "kz";
 export const SUPPORTED_LANGUAGES: readonly Lang[] = ["en", "ru", "kz"] as const;
 
 export const en = {
+  "activity.periodError": "Enter a valid period (2023–2025, 2023–present or 2025). The end must not precede the start.",
+  "activity.correctPeriod": "Correct the activity period in your portfolio before calculating scores.",
+  "admissions.uncalculated": "Chances not calculated",
+  "admissions.passes": "Passes total-score threshold",
+  "admissions.fails": "Does not pass total-score threshold",
+  "admissions.scoreNeeded": "Enter the test score to check the threshold",
+  "admissions.multiple": "Program-specific thresholds — see details",
+  "admissions.title": "Verified minimum scores",
+  "admissions.source": "Official source",
+  "admissions.year": "Data year: {year}",
+  "admissions.notice": "Only the total-score minimum is checked, not admission probability. Subject scores, English, program rules and grant competition must be checked at the official source.",
+  "admissions.noSource": "No confirmed numeric minimum with an official source and data year.",
+  "admissions.missingTitle": "Kazakhstan universities without verified minimum-score data ({count})",
+  "admissions.nu": "NUET route: Foundation / undergraduate; minimum 50 in each NUET subject; other requirements apply.",
+  "admissions.kimep50": "UNT: economics, business, international relations, political science, translation, cognitive science, information systems, computer science and psychology. Subject minimums also apply; journalism uses creative exams.",
+  "admissions.kimep75": "UNT: International Law, Jurisprudence and Foreign Language: Two Foreign Languages (pedagogical track). Subject minimums also apply.",
+  "admissions.emptyMatches": "No catalogue universities were returned. Try again or explore the catalogue below.",
   "scoring.notice": "Formula v1: expert-selected, uncalibrated coefficients. AI provides text advice only. Estimates are not verified admission probabilities.",
   "scoring.country": "Country figures are medians across calculable universities in the catalogue, not the chance of at least one admission.",
   "scoring.noData": "Insufficient data to calculate",
@@ -324,6 +341,23 @@ export const en = {
 } as const;
 export type TranslationKey = keyof typeof en;
 export const ru: Record<TranslationKey, string> = {
+  "activity.periodError": "Введите корректный период (2023–2025, 2023–present или 2025). Конец не может быть раньше начала.",
+  "activity.correctPeriod": "Исправьте период внеурочной деятельности в портфолио перед расчётом баллов.",
+  "admissions.uncalculated": "Шансы не рассчитаны",
+  "admissions.passes": "Проходит порог по сумме баллов",
+  "admissions.fails": "Не проходит порог по сумме баллов",
+  "admissions.scoreNeeded": "Введите балл теста для проверки порога",
+  "admissions.multiple": "Пороги зависят от программы — см. подробнее",
+  "admissions.title": "Подтверждённые минимальные баллы",
+  "admissions.source": "Официальный источник",
+  "admissions.year": "Год данных: {year}",
+  "admissions.notice": "Проверяется только минимальная сумма баллов, не вероятность поступления. Предметные баллы, английский, правила программы и конкурс на гранты проверяйте в официальном источнике.",
+  "admissions.noSource": "Нет подтверждённого числового минимума с официальным источником и годом данных.",
+  "admissions.missingTitle": "Вузы Казахстана без подтверждённых данных о минимальном балле ({count})",
+  "admissions.nu": "Путь NUET: Foundation / бакалавриат; минимум 50 по каждому предмету NUET; действуют и другие требования.",
+  "admissions.kimep50": "ЕНТ: экономика, бизнес, международные отношения, политология, перевод, когнитивные науки, информационные системы, компьютерные науки и психология. Действуют предметные минимумы; для журналистики — творческие экзамены.",
+  "admissions.kimep75": "ЕНТ: международное право, юриспруденция и иностранный язык: два иностранных языка (педагогическое направление). Действуют предметные минимумы.",
+  "admissions.emptyMatches": "ИИ не вернул вузов из каталога. Попробуйте снова или изучите каталог ниже.",
   "scoring.notice": "Формула v1: экспертные коэффициенты, без статистической калибровки. ИИ даёт только текстовые советы. Оценки не являются проверенными вероятностями поступления.",
   "scoring.country": "Показатель страны — медиана по вузам каталога, где возможен расчёт, а не шанс поступить хотя бы в один вуз.",
   "scoring.noData": "Недостаточно данных для расчёта",
@@ -644,6 +678,23 @@ export const ru: Record<TranslationKey, string> = {
 };
 
 export const kz: Record<TranslationKey, string> = {
+  "activity.periodError": "Дұрыс кезеңді енгізіңіз (2023–2025, 2023–present немесе 2025). Аяқталу жылы басталу жылынан ерте болмауы керек.",
+  "activity.correctPeriod": "Балды есептеу алдында портфолиодағы сабақтан тыс қызмет кезеңін түзетіңіз.",
+  "admissions.uncalculated": "Мүмкіндік есептелмеген",
+  "admissions.passes": "Жалпы балл шегінен өтеді",
+  "admissions.fails": "Жалпы балл шегінен өтпейді",
+  "admissions.scoreNeeded": "Шекті тексеру үшін тест балын енгізіңіз",
+  "admissions.multiple": "Шектер бағдарламаға байланысты — толығырақ қараңыз",
+  "admissions.title": "Расталған ең төменгі балдар",
+  "admissions.source": "Ресми дереккөз",
+  "admissions.year": "Деректер жылы: {year}",
+  "admissions.notice": "Тек ең төменгі жалпы балл тексеріледі, түсу ықтималдығы емес. Пәндік балдар, ағылшын тілі, бағдарлама талаптары мен грант конкурсын ресми дереккөзден тексеріңіз.",
+  "admissions.noSource": "Ресми дереккөзі мен жылы бар расталған сандық минимум жоқ.",
+  "admissions.missingTitle": "Ең төменгі бал туралы расталған деректері жоқ Қазақстан ЖОО-лары ({count})",
+  "admissions.nu": "NUET бағыты: Foundation / бакалавриат; NUET-тің әр пәнінен кемінде 50 балл; басқа талаптар да бар.",
+  "admissions.kimep50": "ҰБТ: экономика, бизнес, халықаралық қатынастар, саясаттану, аударма, когнитивтік ғылымдар, ақпараттық жүйелер, компьютерлік ғылымдар және психология. Пәндік минимумдар қолданылады; журналистикаға шығармашылық емтихандар қажет.",
+  "admissions.kimep75": "ҰБТ: халықаралық құқық, құқықтану және шет тілі: екі шет тілі (педагогикалық бағыт). Пәндік минимумдар қолданылады.",
+  "admissions.emptyMatches": "ЖИ каталогтан ЖОО қайтармады. Қайта көріңіз немесе төмендегі каталогты қараңыз.",
   "scoring.notice": "v1 формуласы: сарапшы таңдаған коэффициенттер, статистикалық калибрлеусіз. ЖИ тек мәтіндік кеңес береді. Бағалар расталған түсу ықтималдығы емес.",
   "scoring.country": "Ел көрсеткіші — есептеуге болатын каталог университеттерінің медианасы, кемінде бір университетке түсу мүмкіндігі емес.",
   "scoring.noData": "Есептеуге деректер жеткіліксіз",
@@ -1009,6 +1060,7 @@ export function eventTypeLabel(value: string, lang: Lang): string {
 }
 export function localizedError(error: unknown, lang: Lang, fallback: TranslationKey): string {
   const message = error instanceof Error ? error.message : String(error);
+  if (/Invalid activity period/i.test(message)) return translate(lang, 'activity.correctPeriod');
   if (/429|rate.?limit|too many|Слишком много/i.test(message)) return translate(lang, "ai.rateLimit");
   if (/402|PaymentRequired|AI.credit|AI-кредит/i.test(message)) return translate(lang, "ai.credits");
   if (/Invalid login credentials/i.test(message)) return translate(lang, "auth.invalidCredentials");

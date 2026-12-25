@@ -47,7 +47,13 @@ export const matchesSchema = z.object({
   })),
   advice: z.object({ en: z.string(), ru: z.string(), kz: z.string() }),
 });
-export type UniversityMatches = z.infer<typeof matchesSchema>;
+type GeneratedMatches = z.infer<typeof matchesSchema>;
+export type UniversityMatches = Omit<GeneratedMatches, 'matches'> & {
+  matches: Array<Omit<GeneratedMatches['matches'][number], 'probability' | 'classification'> & {
+    probability: number | null; classification: 'Safety' | 'Match' | 'Reach' | null;
+    eligibility?: NonNullable<import('./scoring').Odds['eligibility']>;
+  }>;
+};
 export function localizeMatches(result: UniversityMatches, lang: Lang) {
   return {
     advice: result.advice[lang],
