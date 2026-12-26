@@ -7,6 +7,34 @@ import { estimateUniversityOdds } from './scoring';
 import { scoringInputs, calculateScores, scoringUniversity } from './scoring-adapter';
 import { scoreMatches } from './university-match-results';
 import { readFileSync } from 'node:fs';
+import { estimateOdds } from './match';
+
+for (const period of ['', '   ', null, undefined]) {
+  test(`unfinished activity period ${String(period)} does not block or contribute to scoring`, () => {
+    const valid = { title: 'Club', role: 'Founder', years_active: '2023–2025', hours_per_week: 5 };
+    const bundle = { profile: { gpa_unweighted: 3.6, sat_score: 1400 }, ap_exams: [], olympiads_honors: [], extracurriculars: [valid] };
+    const withDraft = { ...bundle, extracurriculars: [valid, { title: 'Draft', role: 'Founder', hours_per_week: 20, years_active: period }] };
+    assert.deepEqual(scoringInputs(withDraft), scoringInputs(bundle));
+    assert.deepEqual(calculateScores(withDraft), calculateScores(bundle));
+    const uni = UNIVERSITIES.find(u => u.country === 'USA')!;
+    assert.deepEqual(estimateOdds(uni, bundle.profile, [], [], withDraft.extracurriculars), estimateOdds(uni, bundle.profile, [], [], bundle.extracurriculars));
+    const text = { reason: 'Compare', budget_fit: 'Check' };
+    const matches = [{ university: uni.name, country: uni.country, probability: 50, classification: 'Match' as const, translations: { en: text, ru: text, kz: text } }];
+    assert.deepEqual(scoreMatches(matches, scoringInputs(withDraft)), scoreMatches(matches, scoringInputs(bundle)));
+    assert.equal(withDraft.extracurriculars[1]?.years_active, period);
+  });
+}
+test('legacy explicit year durations are counted, not discarded', () => {
+  assert.equal(parseActivityPeriod('2 years'), 2);
+  assert.equal(parseActivityPeriod('1 year'), 1);
+  assert.equal(parseActivityPeriod('0 years'), null);
+  assert.equal(scoringInputs({ profile: {}, ap_exams: [], olympiads_honors: [], extracurriculars: [{ years_active: '2 years' }] }).ecs[0]?.years_active, 2);
+});
+test('nonempty invalid periods still require correction rather than silently disappearing', () => {
+  for (const years_active of ['unknown', '2025–2023']) {
+    assert.throws(() => calculateScores({ profile: {}, ap_exams: [], olympiads_honors: [], extracurriculars: [{ years_active }] }), /Invalid activity period/);
+  }
+});
 
 for (const period of ['2023–2025', '2023-2025', '2023 — 2025']) {
   test(`period ${period} is two years`, () => assert.equal(parseActivityPeriod(period, 2026), 2));

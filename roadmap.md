@@ -1,3 +1,7 @@
+# Blank activity period monitoring fix
+- [x] Exclude missing-period drafts from scoring, support legacy year durations and retain invalid-period warnings.
+- [x] Verified 54 scoring/localization tests and 15 CV/download tests; browser checked new drafts, clearing saved periods, invalid warnings, legacy durations, EN/RU/KZ hints and university cards with mocked records. Build OK; real AI inference and real account writes were not exercised. Not published.
+
 # Kazakhstan route-specific comparisons
 - [x] Integrate historical grant ranges with provenance, separate paid/grant/NU results and preserve KIMEP eligibility.
 - [x] Localize cards, details, AI matches and regional summaries in EN/RU/KZ.

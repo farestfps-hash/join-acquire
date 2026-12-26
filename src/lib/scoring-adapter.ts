@@ -1,6 +1,6 @@
 import { countryProbabilities, holisticScore, SCORING_VERSION, type AP, type Honor, type Activity, type Profile, type University } from './scoring';
 import { UNIVERSITIES, type University as CatalogueUniversity } from './universities';
-import { parseActivityPeriod, ActivityPeriodError } from './activity-period';
+import { parseActivityPeriod, isActivityPeriodMissing, ActivityPeriodError } from './activity-period';
 
 type Row = Record<string, unknown>;
 export type ScoringBundle = { profile: Row; ap_exams: Row[]; olympiads_honors: Row[]; extracurriculars: Row[] };
@@ -28,7 +28,7 @@ export function scoringInputs(bundle: ScoringBundle) {
     const level = text(h['level']);
     return { name: text(h['name']), level: level === 'International' || level === 'National' || level === 'Regional' || level === 'City' ? level : 'School', placement };
   });
-  const ecs: Activity[] = bundle.extracurriculars.map(e => {
+  const ecs: Activity[] = bundle.extracurriculars.filter(e => !isActivityPeriodMissing(e['years_active'])).map(e => {
     const years = parseActivityPeriod(e['years_active']);
     if (years === null) throw new ActivityPeriodError();
     return { title: text(e['title']), role: text(e['role']), hours_per_week: Math.max(0, number(e['hours_per_week']) ?? 0), years_active: years, key_impact: text(e['key_impact']) };

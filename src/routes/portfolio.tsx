@@ -6,7 +6,7 @@ import { Plus, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { parseActivityPeriod } from "@/lib/activity-period";
+import { parseActivityPeriod, isActivityPeriodMissing } from "@/lib/activity-period";
 import { Button } from "@/components/ui/button";
 import { HonorsSection, type HonorsRow } from "@/components/honors-section";
 import { Input } from "@/components/ui/input";
@@ -171,7 +171,7 @@ function Portfolio() {
   }
 
   async function updateRow(table: string, id: string, values: Row) {
-    if (table === 'extracurriculars' && 'years_active' in values && parseActivityPeriod(values.years_active) === null) return;
+    if (table === 'extracurriculars' && 'years_active' in values && !isActivityPeriodMissing(values.years_active) && parseActivityPeriod(values.years_active) === null) return;
     const { error } = await supabase
       .from(table as never)
       .update(values as never)
@@ -602,14 +602,14 @@ function Portfolio() {
                     <div>
                       <Input
                         aria-label={t('text.161')}
-                        aria-invalid={parseActivityPeriod(row.years_active) === null}
+                        aria-invalid={!isActivityPeriodMissing(row.years_active) && parseActivityPeriod(row.years_active) === null}
                         aria-describedby={`period-error-${row.id}`}
                         placeholder={t("text.161")}
                         value={row.years_active ?? ""}
                         onChange={(e) => setEcs(rows => rows.map(item => item.id === row.id ? { ...item, years_active: e.target.value } : item))}
                         onBlur={(e) => updateRow("extracurriculars", row.id, { years_active: e.target.value })}
                       />
-                      {parseActivityPeriod(row.years_active) === null && <p id={`period-error-${row.id}`} role="alert" className="mt-1 text-xs text-destructive">{t('activity.periodError')}</p>}
+                      {isActivityPeriodMissing(row.years_active) ? <p id={`period-error-${row.id}`} className="mt-1 text-xs text-muted-foreground">{t('activity.periodMissing')}</p> : parseActivityPeriod(row.years_active) === null && <p id={`period-error-${row.id}`} role="alert" className="mt-1 text-xs text-destructive">{t('activity.periodError')}</p>}
                     </div>
                     <Input
                       type="number"
