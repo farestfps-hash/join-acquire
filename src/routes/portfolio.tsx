@@ -610,6 +610,8 @@ function Portfolio() {
                         onBlur={(e) => updateRow("extracurriculars", row.id, { years_active: e.target.value })}
                       />
                       {isActivityPeriodMissing(row.years_active) ? <p id={`period-error-${row.id}`} className="mt-1 text-xs text-muted-foreground">{t('activity.periodMissing')}</p> : parseActivityPeriod(row.years_active) === null && <p id={`period-error-${row.id}`} role="alert" className="mt-1 text-xs text-destructive">{t('activity.periodError')}</p>}
+                      <p className="mt-1 text-xs text-muted-foreground">{t('activity.periodHint')}</p>
+                      {!isActivityPeriodMissing(row.years_active) && parseActivityPeriod(row.years_active) !== null && <p className="mt-1 text-xs text-muted-foreground">{t('activity.durationMonths').replace('{months}', String(Math.round((parseActivityPeriod(row.years_active) ?? 0) * 12 * 100) / 100))}</p>}
                     </div>
                     <Input
                       type="number"

@@ -1,3 +1,7 @@
+# Month-aware activity periods
+- [x] Accept numeric and EN/RU/KZ named month ranges, preserve legacy year-only dates and use fractional years in scoring.
+- [ ] Verify month boundaries, saved rows and localized form hints without real account writes or publishing.
+
 # Blank activity period monitoring fix
 - [x] Exclude missing-period drafts from scoring, support legacy year durations and retain invalid-period warnings.
 - [x] Verified 54 scoring/localization tests and 15 CV/download tests; browser checked new drafts, clearing saved periods, invalid warnings, legacy durations, EN/RU/KZ hints and university cards with mocked records. Build OK; real AI inference and real account writes were not exercised. Not published.
