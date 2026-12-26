@@ -52,6 +52,7 @@ export type UniversityMatches = Omit<GeneratedMatches, 'matches'> & {
   matches: Array<Omit<GeneratedMatches['matches'][number], 'probability' | 'classification'> & {
     probability: number | null; classification: 'Safety' | 'Match' | 'Reach' | null;
     eligibility?: NonNullable<import('./scoring').Odds['eligibility']>;
+    kz?: import('./scoring-kz').KzResult;
   }>;
 };
 export function localizeMatches(result: UniversityMatches, lang: Lang) {

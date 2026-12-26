@@ -48,13 +48,13 @@ test('each chat request retains server-owned system instruction and profile cont
   assert.match(chat, /max\(20\)/);
   assert.match(chat, /chatHistory\(data.messages\)/);
 });
-test('verified Kazakhstan minimum only yields threshold status, never probability', () => {
+test('NU keeps threshold eligibility with conservative Reach and never a probability', () => {
   const uni = UNIVERSITIES.find(u => u.id === 'nazarbayev-university')!;
   const profile = scoringInputs({ profile: { nuet_score: 120 }, ap_exams: [], olympiads_honors: [], extracurriculars: [] }).profile;
   const passes = estimateUniversityOdds(scoringUniversity(uni), profile, [], [], []);
   assert.equal(passes.eligibility, 'passes');
   assert.equal(passes.probability, null);
-  assert.equal(passes.classification, null);
+  assert.equal(passes.classification, 'Reach');
   assert.equal(estimateUniversityOdds(scoringUniversity(uni), { ...profile, nuet_score: 119 }, [], [], []).eligibility, 'fails');
   const { nuet_score, ...withoutScore } = profile;
   assert.equal(estimateUniversityOdds(scoringUniversity(uni), withoutScore, [], [], []).eligibility, 'missing-score');

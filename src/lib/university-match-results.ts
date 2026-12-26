@@ -9,6 +9,6 @@ export function scoreMatches(matches: UniversityMatches['matches'], inputs: Retu
     const uni = UNIVERSITIES.find(u => u.name === match.university && u.country === match.country);
     if (!uni) return [];
     const odds = estimateUniversityOdds(scoringUniversity(uni), inputs.profile, inputs.aps, inputs.honors, inputs.ecs);
-    return [{ ...match, probability: odds.probability, classification: odds.classification, ...(odds.eligibility ? { eligibility: odds.eligibility } : {}) }];
+    return [{ ...match, probability: odds.probability, classification: odds.classification, ...(odds.kz ? { kz: odds.kz } : {}), ...(odds.eligibility ? { eligibility: odds.eligibility } : {}) }];
   });
 }

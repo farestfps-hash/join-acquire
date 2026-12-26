@@ -12,6 +12,7 @@ import { localizeMatches, type UniversityMatches } from "@/lib/guidance-language
 import { matchUniversities } from "@/lib/ai.functions";
 import { UNIVERSITIES, COUNTRY_LIST, type Country, type University } from "@/lib/universities";
 import { localizeUniversity } from "@/lib/universities.en";
+import { KzComparison } from '@/components/kz-comparison';
 import { UniversityVisual } from "@/components/university-visual";
 import { estimateOdds, type Odds } from "@/lib/match";
 import { Button } from "@/components/ui/button";
@@ -51,8 +52,9 @@ const CLS_STYLE: Record<NonNullable<Odds["classification"]>, string> = {
   Reach: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
-function oddsLabel(odds: Pick<Odds, 'classification' | 'probability' | 'eligibility' | 'activityPeriodInvalid'> | null, lang: Lang) {
+function oddsLabel(odds: Pick<Odds, 'classification' | 'probability' | 'eligibility' | 'activityPeriodInvalid' | 'kz'> | null, lang: Lang) {
   if (odds?.activityPeriodInvalid) return translate(lang, 'activity.correctPeriod');
+  if (odds?.kz?.basis) return `${translate(lang, `kz.${odds.kz.basis}`)} · ${odds.classification ? translate(lang, odds.classification === 'Safety' ? 'university.safety' : odds.classification === 'Match' ? 'university.match' : 'university.reach') : translate(lang, 'admissions.uncalculated')}`;
   if (odds?.eligibility) return translate(lang, odds.eligibility === 'passes' ? 'admissions.passes' : odds.eligibility === 'fails' ? 'admissions.fails' : odds.eligibility === 'multiple' ? 'admissions.multiple' : 'admissions.scoreNeeded');
   if (!odds?.classification || odds.probability === null) return translate(lang, 'admissions.uncalculated');
   return `${translate(lang, odds.classification === 'Safety' ? 'university.safety' : odds.classification === 'Match' ? 'university.match' : 'university.reach')} · ${odds.probability}%`;
@@ -182,6 +184,7 @@ function UniversitiesPage() {
                     {oddsLabel(m, lang)}
                   </Badge>
                 </div>
+                {m.kz && <KzComparison result={m.kz} />}
                 <p className="mt-1 text-xs text-muted-foreground">{countryLabel(m.country)}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{m.reason}</p>
                 {m.budget_fit && (
@@ -249,6 +252,7 @@ function UniversitiesPage() {
                 </Badge>
                 <span className="text-xs text-muted-foreground">GPA {uni.gpa}</span>
               </div>
+              {odds?.kz && <KzComparison result={odds.kz} />}
               <Button
                 variant="outline"
                 className="mt-4 w-full rounded-full"
@@ -321,6 +325,8 @@ function UniDetails({
           {uni.country === 'Kazakhstan' ? t('admissions.notice') : <>{t("scoring.notice")} {odds?.confidence === "low" && t("scoring.low")}</>}
         </p>
       </div>
+
+      {odds?.kz && <KzComparison result={odds.kz} detail />}
 
       {uni.country === 'Kazakhstan' && <section>
         <h4 className="text-sm font-bold">{t('admissions.title')}</h4>

@@ -1,4 +1,5 @@
 import { translate, localizedError } from "@/lib/i18n";
+import { explainKzSummary, KZ_SOURCE, type KzSummary } from '@/lib/scoring-kz';
 import { useLanguage } from "@/lib/language";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -49,6 +50,7 @@ type CountryResult = {
   probability: number | null;
   classification: string | null;
   comment: string;
+  kz?: KzSummary;
 };
 
 // Deterministic synthetic demonstration; these are not historical applicant records.
@@ -137,7 +139,7 @@ function Evaluator() {
     );
   }
 
-  const countries: CountryResult[] = scores ? Object.entries(scores.countries).map(([country, result]) => ({ country, probability: result.probability, classification: result.classification, comment: localized?.countries.find(c => c.country === country)?.comment ?? "" })) : localized?.countries ?? [];
+  const countries: CountryResult[] = scores ? Object.entries(scores.countries).map(([country, result]) => ({ country, probability: result.probability, classification: result.classification, comment: result.kz ? explainKzSummary(result.kz, lang) : localized?.countries.find(c => c.country === country)?.comment ?? "", ...(result.kz ? { kz: result.kz } : {}) })) : localized?.countries ?? [];
   const score = scores?.total ?? evaluation?.holistic_score ?? 0;
 
   return (
@@ -216,13 +218,14 @@ function Evaluator() {
                                 : "outline"
                           }
                         >
-                          {c.classification === null ? t("scoring.noData") : t(c.classification === "Safety" ? "university.safety" : c.classification === "Match" ? "university.match" : "university.reach")}
+                          {c.kz?.basis && <>{t(`kz.${c.kz.basis}`)} · </>}{c.classification === null ? t("scoring.noData") : t(c.classification === "Safety" ? "university.safety" : c.classification === "Match" ? "university.match" : "university.reach")}
                         </Badge>
                         <span className="font-bold text-primary">{c.probability === null ? "—" : `${c.probability}%`}</span>
                       </span>
                     </div>
                     {c.probability !== null && <Progress value={c.probability} className="mt-2" />}
                     <p className="mt-2 text-xs text-muted-foreground">{c.comment}</p>
+                    {c.kz && c.kz.basis !== 'nu' && <div className="mt-2 text-xs text-muted-foreground"><p>{t('kz.notice')}</p><a className="text-primary underline" href={KZ_SOURCE} target="_blank" rel="noreferrer">{t('kz.source')}</a></div>}
                   </div>
                 ))}
               </div>

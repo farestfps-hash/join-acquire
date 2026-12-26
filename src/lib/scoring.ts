@@ -1,4 +1,5 @@
 import type { AdmissionRequirement } from './universities';
+import { estimateKz, summarizeKz, explainKz, explainKzSummary, type KzResult, type KzSummary } from './scoring-kz';
 export const SCORING_VERSION = "claude-v1";
 // Join&Acquire: детерминированная модель оценки (v1, коэффициенты экспертные, не откалиброваны)
 export type Region = 'USA' | 'Hong Kong' | 'Kazakhstan' | 'Europe';
@@ -25,6 +26,7 @@ export interface University {
   admission_requirements?: AdmissionRequirement[];
 }
 export interface Odds {
+  kz?: KzResult;
   probability: number | null; classification: Class | null; confidence: 'low' | 'medium';
   explanation: string;
   eligibility?: 'passes' | 'fails' | 'missing-score' | 'multiple';
@@ -119,6 +121,10 @@ export function estimateUniversityOdds(
 
   // Казахстан: конкурс баллов, а не холистический отбор
   if (region === 'Kazakhstan') {
+    if (u.id !== 'kimep-university') {
+      const kz = estimateKz(u.id, p, u.admission_requirements);
+      return { ...none(explainKz(kz, 'en')), classification: kz.classification, kz, ...(kz.eligibility ? { eligibility: kz.eligibility } : {}) };
+    }
     const requirements = u.admission_requirements ?? [];
     const requirement = requirements[0];
     if (!requirement) return none('Missing verified admissions thresholds.');
@@ -185,6 +191,11 @@ export function countryProbabilities(
 ) {
   const regions: Region[] = ['USA', 'Hong Kong', 'Kazakhstan', 'Europe'];
   return Object.fromEntries(regions.map(region => {
+    if (region === 'Kazakhstan') {
+      const selected = unis.filter(u => regionOf(u) === region);
+      const kz = summarizeKz(p, selected.map(u => u.id), selected.find(u => u.id === 'nazarbayev-university')?.admission_requirements);
+      return [region, { probability: null, classification: kz.classification, explanation: explainKzSummary(kz, 'en'), kz }];
+    }
     const res = unis.filter(u => regionOf(u) === region)
       .map(u => estimateUniversityOdds(u, p, aps, honors, ecs))
       .filter(o => o.probability !== null);
@@ -198,5 +209,5 @@ export function countryProbabilities(
       probability: median, classification: classify(median, null),
       explanation: `Медиана по ${v.length} вузам каталога. Safety: ${count('Safety')}, Match: ${count('Match')}, Reach: ${count('Reach')}.`,
     }];
-  })) as Record<Region, { probability: number | null; classification: Class | null; explanation: string }>;
+  })) as Record<Region, { probability: number | null; classification: Class | null; explanation: string; kz?: KzSummary }>;
 }

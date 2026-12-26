@@ -1,3 +1,8 @@
+# Kazakhstan route-specific comparisons
+- [x] Integrate historical grant ranges with provenance, separate paid/grant/NU results and preserve KIMEP eligibility.
+- [x] Localize cards, details, AI matches and regional summaries in EN/RU/KZ.
+- [x] Test boundaries, missing data, budget flags, NU eligibility and browser display without publishing. 86 rule tests passed; browser checked cards, details, AI matching and EN/RU/KZ regional summaries with mocked sessions/responses. Paid defaults were deliberately not imported without official program-specific sources.
+
 # Three scoring/chat fixes
 - [x] Keep Kazakhstan estimates uncalculated; add verified test minimums, official sources, years and program scopes for NU/KIMEP, plus the missing-data list.
 - [x] Retain uncalculated universities in AI recommendations and separate total-score threshold checks from admission probability.
